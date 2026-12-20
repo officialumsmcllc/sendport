@@ -54,8 +54,9 @@ export default function StartupsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500/30">
+    <div className="sp-public sp-inner sp-startups flex min-h-screen flex-col">
       <Navbar dark={true} />
+      <main id="sp-main">
 
       {/* HERO SECTION - INACTIVE / PAUSED STATUS */}
       <section className="relative overflow-hidden pt-32 pb-24 border-b border-slate-900">
@@ -165,6 +166,7 @@ export default function StartupsPage() {
         </div>
       </section>
 
+      </main>
       <Footer dark={true} />
     </div>
   );

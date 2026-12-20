@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import "./public.css";
 import { siteConfig } from "@/lib/config/site";
 import { SendportJsonLd } from "@/components/seo/JsonLd";
 
@@ -18,55 +19,15 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  metadataBase: new URL(siteConfig.canonicalOrigin),
   applicationName: "GetSendport",
-  title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
-    template: `%s | ${siteConfig.name}`,
-  },
+  title: { default: "Email API and SMTP relay for developers | GetSendport", template: "%s | GetSendport" },
   description: siteConfig.description,
-  keywords: [
-    "GetSendport",
-    "getsendport",
-    "getsendport.com",
-    "get sendport",
-    "getsendport email",
-    "Sendport",
-    "Sendport Email Delivery",
-    "Email Delivery API",
-    "Resend alternative",
-    "SendGrid alternative",
-    "Postmark alternative",
-    "Transactional Email API",
-    "DKIM 2048-bit generator",
-    "SMTP Relay service",
-    "Inbound Email Webhook",
-    "WordPress SMTP",
-  ],
-  authors: [{ name: siteConfig.founder.name }],
-  creator: siteConfig.legalName,
-  publisher: siteConfig.legalName,
+  publisher: siteConfig.name,
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
-  },
-  alternates: {
-    canonical: siteConfig.url,
-  },
-  openGraph: {
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    creator: "@getsendport",
   },
   robots: {
     index: true,

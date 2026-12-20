@@ -45,7 +45,7 @@ export default function RedeemPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
+    <div className="sp-public sp-auth sp-redeem flex min-h-screen flex-col">
       {/* Top Navbar */}
       <header className="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -72,7 +72,7 @@ export default function RedeemPage() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-6 py-16 flex-1 w-full flex flex-col items-center justify-center">
+      <main id="sp-main" className="max-w-4xl mx-auto px-6 py-16 flex-1 w-full flex flex-col items-center justify-center">
         <div className="text-center max-w-xl mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-medium mb-4">
             <Sparkles className="w-3.5 h-3.5" /> AppSumo Lifetime Deal Activation
@@ -170,7 +170,7 @@ export default function RedeemPage() {
             <Shield className="w-4 h-4 text-emerald-500" /> 2048-Bit RSA DKIM
           </span>
           <span>•</span>
-          <span>Sub-10ms Global Delivery</span>
+          <span>API and SMTP access</span>
           <span>•</span>
           <span>Permanent Lifetime Access</span>
         </div>

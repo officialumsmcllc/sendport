@@ -1,35 +1,9 @@
-import { Metadata } from "next";
+import { pageMeta, pageNodes, Schema } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Developer Documentation & REST API Reference | GetSendport",
-  description:
-    "Complete technical reference for GetSendport's REST API, React Email components, SMTP relay configuration, and webhook event payloads.",
-  keywords: [
-    "GetSendport",
-    "getsendport",
-    "GetSendport API Docs",
-    "Sendport API Docs",
-    "Email API Reference",
-    "React Email Documentation",
-    "SMTP Configuration Docs",
-    "Webhook Payload Reference",
-  ],
-  alternates: {
-    canonical: "https://getsendport.com/docs",
-  },
-  openGraph: {
-    title: "GetSendport Developer Documentation & API Reference",
-    description: "Build, test, and dispatch transactional emails with sub-10ms latency in minutes.",
-    url: "https://getsendport.com/docs",
-    siteName: "GetSendport",
-    type: "website",
-  },
-};
+const path = "/docs";
+const title = "Email API documentation and code examples";
+export const metadata = pageMeta(path, title, "Send your first email with curl, Node.js, Python or Go. Find authentication instructions, request examples and API endpoints.");
 
-export default function DocsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return <>{children}</>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <><Schema nodes={pageNodes(path, title, "WebPage")}/>{children}</>;
 }

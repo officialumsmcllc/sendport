@@ -80,7 +80,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-auth sp-login flex min-h-screen flex-col">
       {/* Top Header */}
       <div className="p-6 flex items-center justify-between max-w-7xl mx-auto w-full">
         <Link href="/" className="inline-block">
@@ -94,7 +94,7 @@ export default function LoginPage() {
         </Link>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md space-y-6">
           {/* Card */}
           <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
@@ -208,7 +208,7 @@ export default function LoginPage() {
             </span>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,35 +1,9 @@
-import { Metadata } from "next";
+import { pageMeta, pageNodes, Schema } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Security & Compliance: 2048-bit RSA DKIM, DMARC & TLS 1.3 | GetSendport",
-  description:
-    "Enterprise-grade email security: 2048-bit RSA DKIM cryptographic signatures, SPF alignment, DMARC enforcement, 2FA protection, and TLS 1.3 encryption in transit.",
-  keywords: [
-    "GetSendport",
-    "getsendport",
-    "Email Security",
-    "2048-bit RSA DKIM",
-    "SPF and DMARC Enforcement",
-    "TLS 1.3 Email Encryption",
-    "CAN-SPAM Compliance",
-    "GDPR Email API",
-  ],
-  alternates: {
-    canonical: "https://getsendport.com/security",
-  },
-  openGraph: {
-    title: "GetSendport Security & Compliance Architecture",
-    description: "Cryptographically verified email delivery, zero data leakage, and automated anti-spoofing.",
-    url: "https://getsendport.com/security",
-    siteName: "GetSendport",
-    type: "website",
-  },
-};
+const path = "/security";
+const title = "Email and account security";
+export const metadata = pageMeta(path, title, "Learn how GetSendport handles sending domain authentication, API access and account security.");
 
-export default function SecurityLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return <>{children}</>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <><Schema nodes={pageNodes(path, title, "WebPage")}/>{children}</>;
 }

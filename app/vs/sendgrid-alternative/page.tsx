@@ -10,7 +10,7 @@ export default function SendgridAlternativePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const comparison = [
-    { feature: "API Speed & Latency", sendport: "< 10ms API dispatch time", sendgrid: "Variable queue latency (legacy infrastructure)*" },
+    { feature: "API dispatch", sendport: "REST API", sendgrid: "Variable queue latency (legacy infrastructure)*" },
     { feature: "Modern React Email", sendport: "Native First-Class Support", sendgrid: "Legacy Handlebars / Raw HTML" },
     { feature: "Free Domain DKIM Verification", sendport: "Instant 1-Click DNS Lookup", sendgrid: "Complex Multi-Step CNAME setup" },
     { feature: "Account Setup Time", sendport: "< 60 seconds (Instant API Keys)", sendgrid: "24-48h manual account review & locks" },
@@ -24,7 +24,7 @@ export default function SendgridAlternativePage() {
   const faqs = [
     {
       q: "Why are developers migrating from SendGrid to Sendport?",
-      a: "Developers leave SendGrid because of frequent account reviews/locks, slow legacy API response times, lack of React Email support, and confusing Twilio console UI. Sendport offers sub-10ms API response time, instant key generation, modern React components, and transparent pricing.",
+      a: "Developers leave SendGrid because of frequent account reviews/locks, slow legacy API response times, lack of React Email support, and confusing Twilio console UI. Sendport offers delivery tracking, instant key generation, modern React components, and transparent pricing.",
     },
     {
       q: "Can I replace SendGrid SMTP relay with Sendport in WordPress or Laravel?",
@@ -36,82 +36,16 @@ export default function SendgridAlternativePage() {
     },
     {
       q: "How fast is Sendport compared to SendGrid?",
-      a: "Sendport runs on globally distributed edge nodes with direct MX routing and optimized relay pipelines, delivering sub-10ms API dispatch times compared to legacy queuing layers.",
+      a: "Sendport runs on globally distributed edge nodes with direct MX routing and optimized relay pipelines, delivering REST API delivery times compared to legacy queuing layers.",
     },
   ];
 
   // Schema.org Structured Data
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        name: "Sendport Email API (SendGrid Alternative)",
-        description: "Modern high-speed transactional email delivery platform with sub-10ms edge dispatch, React Email, and instant SMTP relay.",
-        brand: { "@type": "Brand", name: "Sendport" },
-        offers: [
-          {
-            "@type": "Offer",
-            name: "Starter Free Plan",
-            price: "0",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-          {
-            "@type": "Offer",
-            name: "Growth Plan",
-            price: "20",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://getsendport.com",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Alternatives",
-            item: "https://getsendport.com/vs/sendgrid-alternative",
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "SendGrid Alternative",
-            item: "https://getsendport.com/vs/sendgrid-alternative",
-          },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.a,
-          },
-        })),
-      },
-    ],
-  };
-
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="sp-public sp-inner sp-vs-sendgrid-alternative flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="text-center space-y-4 max-w-3xl mx-auto">
             <span className="px-3.5 py-1 rounded-full border border-primary-500/30 bg-primary-500/10 text-xs font-bold text-primary-400 uppercase tracking-wider">

@@ -1,127 +1,57 @@
-import React from "react";
+import type { Metadata } from "next";
 import { siteConfig } from "@/lib/config/site";
-
 import { HOMEPAGE_FAQS } from "@/lib/content/faqs";
 
+export const origin = siteConfig.canonicalOrigin;
+export const publisher = { "@id": origin + "/#organization" };
+const website = { "@id": origin + "/#website" };
+export const socialImage = origin + "/opengraph-image";
+
+export function pageMeta(path: string, title: string, description: string): Metadata {
+  const url = origin + path;
+  return {
+    title, description, alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: siteConfig.name, type: "website", locale:"en_US",
+      images:[{url:socialImage,width:1200,height:630,alt:siteConfig.name}] },
+    twitter: { card:"summary_large_image",title,description,images:[socialImage] },
+  };
+}
+
+export function Schema({nodes}:{nodes: object[]}) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:
+    JSON.stringify({"@context":"https://schema.org","@graph":nodes}).replace(/</g,"\\u003c")
+  }}/>;
+}
+
 export function SendportJsonLd() {
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${siteConfig.url}/#organization`,
-    name: siteConfig.name,
-    alternateName: ["getsendport", "Sendport", "getsendport.com", "Getsendport"],
-    legalName: siteConfig.legalName,
-    url: siteConfig.url,
-    logo: `${siteConfig.url}/icon.svg`,
-    brand: {
-      "@type": "Brand",
-      name: "GetSendport",
-      logo: `${siteConfig.url}/icon.svg`,
+  return <Schema nodes={[
+    { "@type":"Organization", ...publisher, name:siteConfig.name, alternateName:"Sendport",
+      url:origin+"/", logo:{"@type":"ImageObject",url:origin+"/sendport-logo.png",width:1024,height:1024},
+      email:siteConfig.supportEmail, description:siteConfig.description,
+      contactPoint:{"@type":"ContactPoint", contactType:"customer support",email:siteConfig.supportEmail,url:origin+"/contact"}
     },
-    founder: {
-      "@type": "Person",
-      name: siteConfig.founder.name,
-      jobTitle: siteConfig.founder.role,
-    },
-    sameAs: [
-      siteConfig.social.twitter,
-      siteConfig.social.github,
-      siteConfig.social.linkedin,
-      siteConfig.social.facebook,
-      "https://www.crunchbase.com/organization/getsendport",
-      "https://www.producthunt.com/products/getsendport",
-      "https://alternativeto.net/software/getsendport",
-    ],
-    contactPoint: {
-      "@type": "ContactPoint",
-      email: siteConfig.supportEmail,
-      contactType: "Customer Support",
-      availableLanguage: ["English", "Urdu", "Arabic"],
-    },
-    knowsAbout: [
-      "Email Delivery API",
-      "Transactional Email Infrastructure",
-      "2048-bit RSA DKIM Authentication",
-      "SPF & DMARC Validation",
-      "SMTP Relay Servers",
-      "Email Deliverability & Inbox Optimization",
-      "Inbound Email Webhook Parsing",
-    ],
-  };
+    { "@type":"WebSite", ...website, url:origin+"/",name:siteConfig.name,alternateName:"Sendport", publisher, inLanguage:"en" }
+  ]}/>;
+}
 
-  const softwareAppSchema = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "GetSendport Email Delivery & Transactional API",
-    alternateName: "Sendport",
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Cloud, Linux, Windows, macOS",
-    offers: siteConfig.pricingTiers.map((tier) => ({
-      "@type": "Offer",
-      name: tier.name,
-      price: tier.price.USD,
-      priceCurrency: "USD",
-      description: tier.description,
-      availability: "https://schema.org/InStock",
-    })),
-    featureList: [
-      "2048-bit RSA DKIM Key Generation & Signing",
-      "Sub-10ms REST API Gateway",
-      "Live DNS SPF & DMARC Resolver",
-      "Instant SMTP Relay (Port 587 / 465)",
-      "Real-time Open & Click Tracking",
-      "AI Email Spam Optimizer",
-      "Inbound Webhook Routing",
-      "Multi-Currency Billing (USD, EUR, GBP, AED, SAR, PKR)",
-    ],
-  };
+export function HomeSchema() {
+  return <Schema nodes={[
+    { "@type":"WebPage", "@id":origin+"/#page", name:"Email delivery for developers", url:origin+"/", isPartOf:website, publisher, mainEntity:{"@id":origin+"/#app"} },
+    { "@type":"SoftwareApplication", "@id":origin+"/#app",name:siteConfig.name, url:origin+"/",publisher,
+      description:siteConfig.description,applicationCategory:"DeveloperApplication",operatingSystem:"Web",
+      offers:siteConfig.pricingTiers.map(p=>({"@type":"Offer",name:p.name,url:origin+"/pricing",price:p.price.USD,priceCurrency:"USD",description:p.dailyLimit})) },
+    { "@type":"FAQPage", "@id":origin+"/#questions",mainEntity:HOMEPAGE_FAQS.map(({q,a})=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}})) }
+  ]}/>;
+}
 
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${siteConfig.url}/#website`,
-    url: siteConfig.url,
-    name: siteConfig.name,
-    alternateName: ["getsendport", "Sendport", "getsendport.com", "Getsendport"],
-    description: siteConfig.description,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${siteConfig.url}/docs?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
-
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: HOMEPAGE_FAQS.map((faq) => ({
-      "@type": "Question",
-      name: faq.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.a,
-      },
-    })),
-  };
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareAppSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-    </>
-  );
+export function pageNodes(path:string,name:string,type="WebPage",blogPost=false) {
+  const url = origin+path;
+  const trail = [["Home","/"], ...(blogPost?[["Blog","/blog"]]:[]), [name,path]];
+  return [
+    {"@type":type,"@id":url+"#page", name,url,publisher,isPartOf:website,inLanguage:"en",
+      breadcrumb:{"@id":url+"#breadcrumb"},...(type==="AboutPage"?{about:publisher}:{})},
+    {"@type":"BreadcrumbList","@id":url+"#breadcrumb",itemListElement:trail.map(([label,slug],i)=>({
+      "@type":"ListItem",position:i+1,name:label,item:origin+slug
+    }))}
+  ];
 }

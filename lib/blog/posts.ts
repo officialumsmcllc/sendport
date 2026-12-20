@@ -78,7 +78,7 @@ Sendport provides an interactive **Deliverability & Warmup Engine** that monitor
 
 \`\`\`typescript
 // Sending via Sendport REST API in Next.js 15
-const res = await fetch("https://api.getsendport.com/v1/emails/send", {
+const res = await fetch("https://getsendport.com/api/v1/emails/send", {
   method: "POST",
   headers: {
     Authorization: "Bearer " + process.env.SENDPORT_API_KEY,
@@ -228,7 +228,7 @@ Create a new file at \`app/actions/send-welcome.ts\`:
 
 export async function sendWelcomeEmail(toEmail: string, userName: string) {
   try {
-    const res = await fetch("https://api.getsendport.com/v1/emails/send", {
+    const res = await fetch("https://getsendport.com/api/v1/emails/send", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -663,7 +663,7 @@ If you prefer zero SMTP connection overhead and instant sub-20ms HTTP dispatch:
 use Illuminate\Support\Facades\Http;
 
 $response = Http::withToken(config('services.sendport.key'))
-    ->post('https://api.getsendport.com/v1/emails/send', [
+    ->post('https://getsendport.com/api/v1/emails/send', [
         'from'    => 'Acme App <notifications@yourdomain.com>',
         'to'      => [$user->email],
         'subject' => 'Your Verification Code',
@@ -686,7 +686,7 @@ if ($response->successful()) {
   },
   {
     slug: "sending-transactional-emails-python-fastapi-guide",
-    title: "High-Performance Transactional Email in Python & FastAPI (Zero Dependencies)",
+    title: "How to send transactional email with Python and FastAPI",
     excerpt:
       "Learn how to build asynchronous, background-safe email dispatches in Python using FastAPI, BackgroundTasks, and Sendport's dedicated edge API.",
     category: "Engineering",
@@ -725,7 +725,7 @@ import httpx
 import logging
 
 SENDPORT_API_KEY = os.getenv("SENDPORT_API_KEY", "sp_live_your_key_here")
-SENDPORT_API_URL = "https://api.getsendport.com/v1/emails/send"
+SENDPORT_API_URL = "https://getsendport.com/api/v1/emails/send"
 
 logger = logging.getLogger("sendport_mailer")
 
@@ -791,7 +791,7 @@ async def signup_user(payload: UserSignup, background_tasks: BackgroundTasks):
         html_content=welcome_html
     )
 
-    # 3. Return immediate 201 response to client in sub-10ms
+    # 3. Return a 201 response before background processing finishes
     return {"status": "success", "message": "User created. Welcome email dispatched."}
 \`\`\`
 

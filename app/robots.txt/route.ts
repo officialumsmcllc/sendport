@@ -1,27 +1,14 @@
-import { NextResponse } from "next/server";
+import { siteConfig } from "@/lib/config/site";
 
 export const dynamic = "force-static";
 
 export function GET() {
-  const content = `User-agent: *
+  return new Response(`User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin/
-Disallow: /dashboard/
-Disallow: /login
-Disallow: /signup
-Disallow: /register
-Disallow: /redeem
-Disallow: /forgot-password
+Disallow: /admin
+Disallow: /dashboard
 
-Sitemap: https://getsendport.com/sitemap.xml
-`;
-
-  return new NextResponse(content, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=86400, s-maxage=86400",
-    },
-  });
+Sitemap: ${siteConfig.canonicalOrigin}/sitemap.xml
+`, { headers: { "Content-Type":"text/plain; charset=utf-8" } });
 }

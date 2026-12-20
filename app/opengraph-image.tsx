@@ -172,7 +172,7 @@ export default async function Image() {
               color: "#94a3b8",
             }}
           >
-            <span style={{ color: "#34d399", fontWeight: "bold" }}>✓</span> Sub-10ms API Speed
+            <span style={{ color: "#34d399", fontWeight: "bold" }}>✓</span> REST API &amp; SMTP
           </div>
 
           <div

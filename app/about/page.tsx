@@ -9,10 +9,10 @@ import { ArrowRight, ShieldCheck, Heart, Sparkles, Globe, Terminal } from "lucid
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-about flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header */}
           <div className="space-y-4">
@@ -23,7 +23,7 @@ export default function AboutPage() {
               Reimagining email for the next generation of builders
             </h1>
             <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
-              Email is the backbone of the internet, yet the tools developers used were built decades ago. We founded GetSendport to build an uncompromisingly fast, developer-first email platform that pairs modern aesthetics with 99.99% deliverability.
+              We built GetSendport to help developers send transactional messages and campaigns from the same workspace. Our tools connect domain setup, API requests and delivery logs.
             </p>
           </div>
 

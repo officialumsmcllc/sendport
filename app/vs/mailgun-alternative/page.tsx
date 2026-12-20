@@ -15,7 +15,7 @@ export default function MailgunAlternativePage() {
     { feature: "Automated 30-Day Domain Warmup", sendport: "Included on all accounts", mailgun: "Manual / Enterprise only ($1,000+/mo)", note: "Built for high inbox placement" },
     { feature: "Pre-Flight Spam & 404 Diagnostics", sendport: "1-Click Live AI Spam Score", mailgun: "Paid Add-on only", note: "Test emails before sending" },
     { feature: "Custom Verified Domains", sendport: "Up to 5 on Growth ($20)", mailgun: "Restricted on base tiers", note: "Multi-tenant project isolation" },
-    { feature: "Modern Edge REST API", sendport: "Sub-10ms API response time (Next.js 15 native)", mailgun: "Legacy XML/JSON endpoints", note: "Instant delivery speed" },
+    { feature: "Modern Edge REST API", sendport: "JSON over HTTPS", mailgun: "Legacy XML/JSON endpoints", note: "Instant delivery speed" },
     { feature: "Global & Regional Payment Rails", sendport: "USD, PKR, EUR, GBP, USDT, Easypaisa, Raast", mailgun: "USD Credit Card Only", note: "Frictionless global billing" },
     { feature: "2048-bit RSA DKIM signing, SPF and DMARC", sendport: "Automatic 1-Click DNS sync", mailgun: "Supported", note: "Airtight cryptographic authentication" },
     { feature: "Audience Marketing Contact Fees", sendport: "$0 Extra (Included in plan)", mailgun: "Separate contact fees", note: "Zero subscriber tax" },
@@ -25,7 +25,7 @@ export default function MailgunAlternativePage() {
   const faqs = [
     {
       q: "Why are developers and SaaS founders switching from Mailgun to Sendport in 2026?",
-      a: "Mailgun has repeatedly raised prices, introducing steep minimums ($35/mo) and punitive overage fees. Sendport offers 90,000 emails/mo for just $20, includes automated 30-day domain warmup, live pre-send spam scoring, and a high-speed REST API with Sub-10ms API response time.",
+      a: "Mailgun has repeatedly raised prices, introducing steep minimums ($35/mo) and punitive overage fees. Sendport offers 90,000 emails/mo for just $20, includes automated 30-day domain warmup, live pre-send spam scoring, and a high-speed REST API with delivery tracking.",
     },
     {
       q: "How easy is it to migrate from Mailgun SMTP or REST API to Sendport?",
@@ -42,75 +42,10 @@ export default function MailgunAlternativePage() {
   ];
 
   // Schema.org Structured Data
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        name: "Sendport Email API - Best Mailgun Alternative",
-        description: "Modern high-deliverability transactional email API with 90,000 emails for $20/mo, automated warmup, and 2048-bit DKIM.",
-        brand: { "@type": "Brand", name: "Sendport" },
-        offers: [
-          {
-            "@type": "Offer",
-            name: "Starter Free Plan",
-            price: "0",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-          {
-            "@type": "Offer",
-            name: "Growth Plan",
-            price: "20",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://getsendport.com",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Alternatives",
-            item: "https://getsendport.com/vs/mailgun-alternative",
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "Mailgun Alternative",
-            item: "https://getsendport.com/vs/mailgun-alternative",
-          },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.a,
-          },
-        })),
-      },
-    ],
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-amber-500/20 selection:text-amber-300">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="sp-public sp-inner sp-vs-mailgun-alternative flex min-h-screen flex-col">
       <Navbar />
+      <main id="sp-main">
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 overflow-hidden">
@@ -129,7 +64,7 @@ export default function MailgunAlternativePage() {
           </h1>
 
           <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-3xl mx-auto leading-relaxed">
-            Mailgun now charges $35/mo with expensive overage fees. Sendport provides 90,000 emails per month, automated 30-day domain warmup, live spam checks, and Sub-10ms API response time for just $20/month.
+            Mailgun now charges $35/mo with expensive overage fees. Sendport provides 90,000 emails per month, automated 30-day domain warmup, live spam checks, and delivery tracking for just $20/month.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -152,7 +87,7 @@ export default function MailgunAlternativePage() {
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400 font-medium">
             <div className="flex items-center gap-1.5">
               <Zap className="w-4 h-4 text-amber-400" />
-              <span>Sub-10ms API response time</span>
+              <span>delivery tracking</span>
             </div>
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -269,6 +204,7 @@ export default function MailgunAlternativePage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

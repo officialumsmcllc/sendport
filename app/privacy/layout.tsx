@@ -1,21 +1,9 @@
-import { Metadata } from "next";
+import { pageMeta, pageNodes, Schema } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy & GDPR Compliance | GetSendport",
-  description:
-    "Read GetSendport's privacy policy, data protection commitments, zero-contact-selling guarantee, and GDPR compliance policies.",
-  alternates: {
-    canonical: "https://getsendport.com/privacy",
-  },
-  openGraph: {
-    title: "GetSendport Privacy Policy & Data Commitment",
-    description: "Enterprise data privacy: zero contact selling, 30-day auto-purge, and TLS 1.3 encryption.",
-    url: "https://getsendport.com/privacy",
-    siteName: "GetSendport",
-    type: "website",
-  },
-};
+const path = "/privacy";
+const title = "Privacy policy";
+export const metadata = pageMeta(path, title, "Learn what information GetSendport collects, how it is used, and how to contact us about privacy.");
 
-export default function PrivacyLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <><Schema nodes={pageNodes(path, title, "WebPage")}/>{children}</>;
 }
