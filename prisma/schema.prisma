@@ -31,6 +31,7 @@ model User {
 }
 
 model Workspace {
+  noticeKey   String?
   id          String            @id @default(cuid())
   name        String
   slug        String            @unique
@@ -122,6 +123,16 @@ model ApiKey {
 }
 
 model EmailLog {
+  campaignId      String?
+  campaign        BroadcastBlast? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  deliveryData    Json?
+  nextAttemptAt   DateTime?
+  attempts        Int @default(0)
+  leaseId         String?
+  unsubscribeToken String? @unique
+  @@index([status, nextAttemptAt])
+  @@unique([campaignId, to])
+  @@index([workspaceId, createdAt])
   id              String         @id @default(cuid())
   workspaceId     String
   domainId        String?
@@ -267,6 +278,7 @@ model Suppression {
 }
 
 model Subscription {
+  workspaceId     String? @unique
   id          String    @id @default(cuid())
   userId      String
   plan        String    // STARTER, GROWTH, SCALE_PRO
@@ -284,6 +296,7 @@ model Subscription {
 }
 
 model PaymentTransaction {
+  workspaceId     String?
   id              String    @id @default(cuid())
   userId          String
   plan            String
@@ -332,6 +345,9 @@ model PaymentMethodConfig {
 }
 
 model BroadcastBlast {
+  jobs            EmailLog[]
+  requestKey      String?
+  @@unique([workspaceId, requestKey])
   id              String    @id @default(cuid())
   workspaceId     String
   audienceId      String
@@ -409,3 +425,12 @@ model SystemSetting {
   updatedAt DateTime @updatedAt
 }
 
+
+model AppSumoRedemption {
+  id String @id
+  code String @unique
+  tier Int @default(1)
+  userId String?
+  workspaceId String?
+  redeemedAt DateTime @default(now())
+}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifySessionEdge, SESSION_COOKIE_NAME } from "@/lib/auth/edge-session";
 import { isSuperAdminUser } from "@/lib/auth/admin-guard";
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await verifySessionEdge(token) : null;

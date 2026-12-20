@@ -3,11 +3,12 @@ services:
     name: sendport
     runtime: node
     plan: standard
-    buildCommand: npm install && npx prisma db push --accept-data-loss && npm run build
+    buildCommand: npm ci && npm run typecheck && npm run lint && npm test && npm run build
+    preDeployCommand: npm run migrate:deploy
     startCommand: npm run start
     envVars:
       - key: NODE_VERSION
-        value: 20.18.0
+        value: "24"
       - key: HOSTNAME
         value: 0.0.0.0
       - key: PORT
@@ -43,9 +44,13 @@ services:
       - key: CLOUDFLARE_CLIENT_SECRET
         sync: false
       - key: MTA_SERVER_URL
-        value: http://mail.getsendport.com
+        value: https://mail.getsendport.com
       - key: MTA_SECRET_KEY
-        value: sendport_mta_master_secret_key_2026
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: SENDPORT_WORKER
+        value: "enabled"
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY

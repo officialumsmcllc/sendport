@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getAuthContext } from "@/lib/auth/workspace-auth";
 import { createCryptomusInvoice } from "@/lib/payments/cryptomus";
 
 const CREDIT_PACK_PRICES: Record<string, { credits: number; usdPrice: number }> = {
@@ -12,11 +12,12 @@ const CREDIT_PACK_PRICES: Record<string, { credits: number; usdPrice: number }> 
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getCurrentUser(req);
-    if (!session?.userId) {
+    const auth = await getAuthContext(req);
+    if (!auth) {
       return NextResponse.json({ error: "Authentication required to initiate payment." }, { status: 401 });
     }
 
+    const session = auth.user;
     const body = await req.json().catch(() => ({}));
     const { plan, creditPackId } = body;
 
@@ -46,7 +47,8 @@ export async function POST(req: NextRequest) {
     // 1. Create Pending Payment Transaction in Database
     const tx = await prisma.paymentTransaction.create({
       data: {
-        userId: session.userId,
+        userId: session.id,
+        workspaceId: auth.workspace.id,
         plan: targetPlan,
         amount,
         currency: "USD",
@@ -71,7 +73,7 @@ export async function POST(req: NextRequest) {
       callbackUrl,
     });
 
-    if (!invoiceResult.success || !invoiceResult.paymentUrl) {
+    if (!invoiceResult.success || !invoiceResult.paymentUrl || !invoiceResult.uuid || invoiceResult.orderId !== tx.id) {
       // Clean up failed pending transaction
       await prisma.paymentTransaction.delete({ where: { id: tx.id } }).catch(() => {});
       return NextResponse.json(
@@ -84,7 +86,7 @@ export async function POST(req: NextRequest) {
     await prisma.paymentTransaction.update({
       where: { id: tx.id },
       data: {
-        referenceId: invoiceResult.uuid || tx.id,
+        referenceId: invoiceResult.uuid,
         receiptUrl: invoiceResult.paymentUrl,
       },
     });
@@ -95,7 +97,6 @@ export async function POST(req: NextRequest) {
       paymentUrl: invoiceResult.paymentUrl,
       amount: amount.toFixed(2),
       currency: "USD",
-      isMock: invoiceResult.isMock || false,
     });
   } catch (error: any) {
     console.error("[CRYPTOMUS_CREATE_ERR]:", error);

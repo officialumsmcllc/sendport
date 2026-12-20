@@ -87,54 +87,6 @@ const DEFAULT_METHODS = [
   },
 ];
 
-async function ensurePaymentMethodTable() {
-  try {
-    // Try PostgreSQL syntax first
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS "PaymentMethodConfig" (
-        "id" TEXT NOT NULL,
-        "code" TEXT NOT NULL,
-        "name" TEXT NOT NULL,
-        "accountTitle" TEXT NOT NULL,
-        "accountNumber" TEXT NOT NULL,
-        "instructions" TEXT,
-        "qrCodeUrl" TEXT,
-        "currency" TEXT NOT NULL DEFAULT 'PKR',
-        "isActive" BOOLEAN NOT NULL DEFAULT false,
-        "displayOrder" INTEGER NOT NULL DEFAULT 0,
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "PaymentMethodConfig_pkey" PRIMARY KEY ("id")
-      );
-    `);
-    await prisma.$executeRawUnsafe(`
-      CREATE UNIQUE INDEX IF NOT EXISTS "PaymentMethodConfig_code_key" ON "PaymentMethodConfig"("code");
-    `);
-  } catch (err: any) {
-    try {
-      // Fallback for SQLite if local
-      await prisma.$executeRawUnsafe(`
-        CREATE TABLE IF NOT EXISTS "PaymentMethodConfig" (
-          id TEXT PRIMARY KEY,
-          code TEXT UNIQUE,
-          name TEXT,
-          accountTitle TEXT,
-          accountNumber TEXT,
-          instructions TEXT,
-          qrCodeUrl TEXT,
-          currency TEXT DEFAULT 'PKR',
-          isActive BOOLEAN DEFAULT 1,
-          displayOrder INTEGER DEFAULT 0,
-          createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-          updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
-        );
-      `);
-    } catch (e2) {
-      console.warn("Table ensure warning:", e2);
-    }
-  }
-}
-
 export async function GET(req: NextRequest) {
   try {
     const session = await getCurrentUser();
@@ -142,7 +94,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    await ensurePaymentMethodTable();
 
     let methods = await prisma.paymentMethodConfig.findMany({
       orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
@@ -176,7 +127,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    await ensurePaymentMethodTable();
 
     const body = await req.json();
 

@@ -1,3 +1,4 @@
+import { mtaConfig } from "@/lib/email/mta";
 import { dispatchDirectToMx } from "@/lib/email/direct-mx";
 
 export interface SystemEmailOptions {
@@ -23,10 +24,10 @@ export async function sendSystemEmail(options: SystemEmailOptions): Promise<bool
   const plainText = options.text || options.html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
   // Priority 1: Dedicated Autonomous VPS MTA Server (mail.getsendport.com - 45.59.103.242)
-  const mtaServerUrl = process.env.MTA_SERVER_URL || "http://mail.getsendport.com";
-  const mtaSecretKey = process.env.MTA_SECRET_KEY || "sendport_mta_master_secret_key_2026";
   try {
+    const { mtaServerUrl, mtaSecretKey } = mtaConfig();
     const mtaRes = await fetch(`${mtaServerUrl}/v1/deliver`, {
+      redirect: "error",
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -61,6 +62,7 @@ export async function sendSystemEmail(options: SystemEmailOptions): Promise<bool
         host: process.env.SMTP_HOST,
         port,
         secure: isSecure,
+        requireTLS: !isSecure,
         auth: {
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_PASS,
@@ -69,7 +71,7 @@ export async function sendSystemEmail(options: SystemEmailOptions): Promise<bool
         greetingTimeout: 15000,
         socketTimeout: 20000,
         tls: {
-          rejectUnauthorized: false,
+          rejectUnauthorized: true,
           minVersion: "TLSv1.2",
         },
       });

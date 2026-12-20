@@ -1,143 +1,67 @@
-
 import { prisma } from "@/lib/db/prisma";
-import { logSecurityAudit } from "@/lib/security/audit";
+import { sendPlanUpgradeEmail } from "@/lib/email/system-mailer";
 
-/**
- * Activates a paid order (Plan upgrade or Credits pack).
- * Used by Cryptomus automated webhooks and Admin manual approvals.
- */
-export async function activatePaymentOrder(
-  transactionId: string,
-  approvalNotes: string = "Cryptomus Automated Blockchain Verification"
-): Promise<{ success: boolean; error?: string }> {
+export async function activatePaymentOrder(id: string, approvalNotes: string, provider = false) {
   try {
-    const tx = await prisma.paymentTransaction.findUnique({
-      where: { id: transactionId },
-      include: { user: true },
-    });
-
-    if (!tx) {
-      return { success: false, error: `Transaction '${transactionId}' not found.` };
-    }
-
-    if (tx.status === "APPROVED") {
-      // Already activated; avoid double-crediting
-      return { success: true };
-    }
-
-    // 1. Update Payment Transaction record
-    await prisma.paymentTransaction.update({
-      where: { id: tx.id },
-      data: {
-        status: "APPROVED",
-        approvedAt: new Date(),
-        adminNotes: approvalNotes,
-      },
-    });
-
-    // 2. Resolve Workspace IDs belonging to this user
-    const members = await prisma.workspaceMember.findMany({
-      where: { userId: tx.userId },
-      select: { workspaceId: true },
-    });
-
-    let workspaceIds: string[] = members.map((m) => m.workspaceId);
-    const quota = tx.plan === "SCALE_PRO" ? 25000 : tx.plan === "GROWTH" ? 3000 : 100;
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days validity
-
-    if (workspaceIds.length === 0) {
-      const u = await prisma.user.findUnique({
-        where: { id: tx.userId },
-        include: { workspaces: true },
+    const grant = await prisma.$transaction(async db => {
+      const now = new Date();
+      // PostgreSQL rechecks the pending predicate after waiting for a concurrent claimant.
+      const claimed = await db.paymentTransaction.updateMany({
+        where: { id, status: "PENDING", method: provider ? "CRYPTOMUS" : { not: "CRYPTOMUS" } },
+        data: { status: "APPROVED", approvedAt: now, adminNotes: approvalNotes },
       });
-      if (u?.workspaces && u.workspaces.length > 0) {
-        workspaceIds = u.workspaces.map((w: any) => w.workspaceId);
-      } else if (u) {
-        const slug = `ws-${(u.email.split("@")[0] || "user").replace(/[^a-zA-Z0-9]/g, "").toLowerCase()}-${Date.now().toString(36)}`;
-        const newWs = await prisma.workspace.create({
-          data: {
-            name: `${u.name || u.email.split("@")[0]}'s Workspace`,
-            slug,
-            plan: tx.isCreditTopup ? "STARTER" : tx.plan,
-            dailyQuota: tx.isCreditTopup ? 100 : quota,
-            credits: tx.isCreditTopup && tx.creditsPurchased ? tx.creditsPurchased : 0,
-            planExpiresAt: tx.isCreditTopup ? null : expiresAt,
-            isPlanExpired: false,
-            members: {
-              create: {
-                userId: u.id,
-                role: "OWNER",
-              },
-            },
-          },
-        });
-        workspaceIds = [newWs.id];
-      }
-    }
-
-    // 3. Apply Quotas or Credits to all user workspaces
-    if (tx.isCreditTopup && tx.creditsPurchased) {
-      for (const wsId of workspaceIds) {
-        await prisma.workspace.update({
-          where: { id: wsId },
-          data: {
-            credits: { increment: tx.creditsPurchased },
-          },
-        });
-      }
-    } else {
-      for (const wsId of workspaceIds) {
-        await prisma.workspace.update({
-          where: { id: wsId },
-          data: {
-            plan: tx.plan,
-            dailyQuota: quota,
-            planExpiresAt: expiresAt,
-            isPlanExpired: false,
-          },
-        });
+      const order = await db.paymentTransaction.findUniqueOrThrow({ where: { id } });
+      if (!claimed.count) {
+        if (order.status === "APPROVED") return null;
+        throw new Error("Order cannot be approved through this channel.");
       }
 
-      // Sync Subscription table
-      try {
-        const existingSub = await prisma.subscription.findFirst({ where: { userId: tx.userId } });
-        if (existingSub) {
-          await prisma.subscription.update({
-            where: { id: existingSub.id },
-            data: { plan: tx.plan, dailyLimit: quota, status: "ACTIVE" },
-          });
+      const { userId, plan, creditsPurchased, isCreditTopup } = order;
+      // Legacy orders can be assigned automatically only when the destination is unambiguous.
+      const members = await db.workspaceMember.findMany({
+        where: { userId, workspaceId: order.workspaceId ?? undefined },
+        select: { workspaceId: true }, take: 2,
+      });
+      if (members.length !== 1) throw new Error("Review the payment workspace before approval.");
+      const { workspaceId } = members[0];
+      if (!order.workspaceId) await db.paymentTransaction.update({ where: { id }, data: { workspaceId } });
+      await db.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${workspaceId} FOR UPDATE`;
+      const ws = await db.workspace.findUniqueOrThrow({ where: { id: workspaceId } });
+      const quota = plan === "SCALE_PRO" ? 25000 : plan === "GROWTH" ? 3000 : 0;
+      if (isCreditTopup) {
+        if (!creditsPurchased || creditsPurchased < 1) throw new Error("Invalid credit purchase.");
+        await db.workspace.update({ where: { id: workspaceId }, data: { credits: { increment: creditsPurchased } } });
+      } else {
+        if (!quota) throw new Error("Unknown paid plan.");
+        const start = ws.plan === plan && ws.planExpiresAt && ws.planExpiresAt > now ? ws.planExpiresAt : now;
+        const expiresAt = new Date(start.getTime() + 30 * 86400000);
+        await db.workspace.update({
+          where: { id: workspaceId },
+          data: { plan, dailyQuota: quota, planExpiresAt: expiresAt, isPlanExpired: false, noticeKey: null },
+        });
+        const data = { userId, plan, dailyLimit: quota, status: "ACTIVE", amount: order.amount, currency: order.currency, expiresAt };
+        const legacy = await db.subscription.findMany({ where: { userId, workspaceId: null }, take: 2 });
+        if (legacy.length === 1 && await db.workspaceMember.count({ where: { userId } }) === 1 &&
+            !await db.subscription.findUnique({ where: { workspaceId } })) {
+          await db.subscription.update({ where: { id: legacy[0].id }, data: { ...data, workspaceId } });
         } else {
-          await prisma.subscription.create({
-            data: { userId: tx.userId, plan: tx.plan, dailyLimit: quota, status: "ACTIVE" },
-          });
+          await db.subscription.upsert({ where: { workspaceId }, update: data, create: { ...data, workspaceId } });
         }
-      } catch (_) {}
-    }
-
-    // 4. Log Security Audit
-    logSecurityAudit("PAYMENT_APPROVED", tx.userId, {
-      transactionId: tx.id,
-      plan: tx.plan,
-      isCreditTopup: tx.isCreditTopup,
-      creditsPurchased: tx.creditsPurchased,
-      source: "CRYPTOMUS_WEBHOOK",
+      }
+      await db.auditLog.create({ data: { userId, action: "PAYMENT_APPROVED",
+        details: JSON.stringify({ transactionId: id, workspaceId, plan, creditsPurchased, source: provider ? "CRYPTOMUS" : "ADMIN" }) } });
+      return { userId, plan, quota, isCreditTopup };
     });
 
-    // 5. Send Plan Upgrade Notification Email asynchronously
-    prisma.user.findUnique({ where: { id: tx.userId }, select: { email: true, name: true } })
-      .then((user) => {
-        if (user?.email) {
-          import("@/lib/email/system-mailer")
-            .then(({ sendPlanUpgradeEmail }) => sendPlanUpgradeEmail(user, tx.plan, quota))
-            .catch((err) => console.warn("[UPGRADE_EMAIL_ASYNC_ERR]:", err));
-        }
-      })
-      .catch(() => {});
-
+    if (grant && !grant.isCreditTopup) {
+      try {
+        const user = await prisma.user.findUniqueOrThrow({ where: { id: grant.userId }, select: { email: true, name: true } });
+        await sendPlanUpgradeEmail(user, grant.plan, grant.quota);
+      } catch { console.warn("Failed to notify user about approved order", id); }
+    }
     return { success: true };
-  } catch (error: any) {
-    console.error("[ACTIVATE_ORDER_ERROR]:", error);
-    return { success: false, error: error.message };
+  } catch (err) {
+    console.error("Payment fulfillment rolled back", id, err);
+    return { success: false, error: "Could not apply this payment. Review the pending order." };
   }
 }
-

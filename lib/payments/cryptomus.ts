@@ -46,7 +46,6 @@ export interface CryptomusInvoiceResult {
   orderId?: string;
   amount?: string;
   error?: string;
-  isMock?: boolean;
 }
 
 /**
@@ -92,14 +91,14 @@ export function verifyCryptomusWebhookSignature(
       delete clone.sign;
       const jsonWithoutSign = JSON.stringify(clone);
       const sign1 = generateCryptomusSignature(jsonWithoutSign, apiKey).toLowerCase();
-      if (sign1 === signatureToMatch) {
+      if (/^[0-9a-f]{32}$/.test(signatureToMatch) && crypto.timingSafeEqual(Buffer.from(sign1), Buffer.from(signatureToMatch))) {
         return true;
       }
     }
 
     // Check Case 2: Raw body string
     const sign2 = generateCryptomusSignature(rawBody, apiKey).toLowerCase();
-    if (sign2 === signatureToMatch) {
+    if (/^[0-9a-f]{32}$/.test(signatureToMatch) && crypto.timingSafeEqual(Buffer.from(sign2), Buffer.from(signatureToMatch))) {
       return true;
     }
 
@@ -124,20 +123,7 @@ export async function createCryptomusInvoice(
     };
   }
 
-  // If credentials are not configured yet, return a safe sandbox invoice URL
-  if (!merchantId || !apiKey) {
-    console.warn(
-      "[CRYPTOMUS WARNING]: Missing CRYPTOMUS_MERCHANT_ID or CRYPTOMUS_API_KEY. Operating in Sandbox Simulation mode."
-    );
-    return {
-      success: true,
-      uuid: `mock_cm_${Date.now()}`,
-      orderId: params.orderId,
-      amount: params.amount,
-      paymentUrl: `${params.returnUrl}${params.returnUrl.includes("?") ? "&" : "?"}cryptomus_mock=true&orderId=${params.orderId}`,
-      isMock: true,
-    };
-  }
+  if (!merchantId || !apiKey) return { success: false, error: "Payment processing is unavailable." };
 
   const payload = {
     amount: params.amount,

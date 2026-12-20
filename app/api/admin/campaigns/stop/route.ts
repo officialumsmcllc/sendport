@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
@@ -21,28 +22,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Campaign Blast ID is required." }, { status: 400 });
     }
 
-    const updated = await prisma.broadcastBlast.update({
-      where: { id: blastId },
-      data: { status: "STOPPED" },
+    const updated = await prisma.$transaction(async db => {
+      const b = await db.broadcastBlast.update({ where: { id: blastId, status: "SENDING" }, data: { status: "STOPPED" } });
+      await db.emailLog.updateMany({
+        where: { campaignId: blastId, status: "QUEUED" },
+        data: { status: "CANCELLED", nextAttemptAt: null, deliveryData: Prisma.DbNull },
+      });
+      return b;
     });
-
-    // Immediately cancel any pending or queued email logs for this blast
-    await prisma.emailLog.updateMany({
-      where: {
-        workspaceId: updated.workspaceId,
-        subject: updated.subject,
-        status: { in: ["PENDING", "QUEUED", "SENDING"] },
-      },
-      data: { status: "CANCELLED" },
-    }).catch(() => {});
-
-    return NextResponse.json({
-      success: true,
-      message: `Campaign '${updated.subject}' has been safely stopped.`,
-      status: updated.status,
-    });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ success: true, message: "Remaining campaign deliveries cancelled.", status: updated.status });
+  } catch {
+    return NextResponse.json({ error: "Campaign is not active." }, { status: 409 });
   }
 }
-

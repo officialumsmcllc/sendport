@@ -119,14 +119,15 @@ export async function POST(req: NextRequest) {
         liveTestError = `Live inbox test emails can only be dispatched from a verified domain. "${domainRecord.name}" is currently ${domainRecord.status}. Please complete DKIM & SPF verification in Dashboard > Domains.`;
       } else {
         try {
-          await sendEmailEngine({
+          const delivery = await sendEmailEngine({
             workspaceId: auth.workspace.id,
             from: `Deliverability Test <test@${domainRecord.name}>`,
             to: [recipientEmail.trim()],
             subject: `[Inbox Test Score: ${overallDeliverabilityScore}/100] ${testSubject}`,
             html: testHtml,
           });
-          liveTestSent = true;
+          liveTestSent = delivery.status === "delivered";
+          if (!liveTestSent) liveTestError = delivery.error || "Queued for delivery.";
         } catch (err: any) {
           liveTestError = err.message;
         }

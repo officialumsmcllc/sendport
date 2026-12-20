@@ -1,3 +1,4 @@
+import { effectiveWorkspace } from "@/lib/payments/entitlements";
 import { prisma } from "@/lib/db/prisma";
 
 export interface DashboardInitialData {
@@ -76,9 +77,6 @@ export async function getDashboardOverviewData(
   user: { id: string; email: string; name?: string | null; role: string }
 ): Promise<DashboardInitialData> {
   try {
-    const startOfToday = new Date();
-    startOfToday.setUTCHours(0, 0, 0, 0);
-
     const userMemberships = await prisma.workspaceMember.findMany({
       where: { userId: user.id },
       select: { workspaceId: true },
@@ -94,11 +92,11 @@ export async function getDashboardOverviewData(
       ],
     };
 
-    const [workspace, domains, apiKeysCount, total, delivered, opened, clicked, bounced, todayCount, logs] =
+    const [workspace, domains, apiKeysCount, total, delivered, opened, clicked, bounced, logs] =
       await Promise.all([
         prisma.workspace.findUnique({
           where: { id: workspaceId },
-          select: { dailyQuota: true, usedToday: true, plan: true },
+          select: { dailyQuota: true, usedToday: true, plan: true, isPlanExpired: true, planExpiresAt: true, quotaResetAt: true },
         }).catch(() => null),
         prisma.domain.findMany({
           where: {
@@ -129,7 +127,6 @@ export async function getDashboardOverviewData(
         prisma.emailLog.count({ where: { ...logWhere, status: "OPENED" } }).catch(() => 0),
         prisma.emailLog.count({ where: { ...logWhere, status: "CLICKED" } }).catch(() => 0),
         prisma.emailLog.count({ where: { ...logWhere, status: "BOUNCED" } }).catch(() => 0),
-        prisma.emailLog.count({ where: { workspaceId: { in: allWorkspaceIds }, createdAt: { gte: startOfToday } } }).catch(() => 0),
         prisma.emailLog.findMany({
           where: logWhere,
           take: 50,
@@ -180,8 +177,8 @@ export async function getDashboardOverviewData(
       clickRate: total > 0 ? `${Math.round((clicked / total) * 100)}%` : "0%",
       bounced,
       bounceRate: total > 0 ? `${Math.round((bounced / total) * 100)}%` : "0%",
-      quotaToday: todayCount,
-      quotaTotal: workspace?.dailyQuota || 100,
+      quotaToday: workspace ? effectiveWorkspace(workspace).usedToday : 0,
+      quotaTotal: workspace ? effectiveWorkspace(workspace).dailyQuota : 100,
       plan: workspace?.plan || "STARTER",
     };
 

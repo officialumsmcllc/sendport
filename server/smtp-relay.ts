@@ -1,7 +1,7 @@
 import { SMTPServer, SMTPServerAuthentication, SMTPServerAuthenticationResponse, SMTPServerSession } from "smtp-server";
 import { simpleParser, ParsedMail } from "mailparser";
 import { prisma } from "../lib/db/prisma";
-import { sendEmailEngine, parseFromHeader } from "../lib/email/dispatcher";
+import { sendEmailEngine } from "../lib/email/dispatcher";
 
 const SMTP_PORT = parseInt(process.env.SMTP_SERVER_PORT || "2525", 10);
 const SMTP_HOST = process.env.SMTP_SERVER_HOST || "0.0.0.0";
@@ -52,24 +52,7 @@ export function createSendportSmtpServer() {
           return callback(new Error("535 5.7.8 Authentication credentials invalid. Please check your Sendport API Key."));
         }
 
-        // Check daily quota with automated midnight reset
         const workspace = apiKey.workspace;
-        const startOfToday = new Date();
-        startOfToday.setHours(0, 0, 0, 0);
-        if (!workspace.quotaResetAt || new Date(workspace.quotaResetAt) < startOfToday) {
-          try {
-            await prisma.workspace.update({
-              where: { id: workspace.id },
-              data: { usedToday: 0, quotaResetAt: new Date() },
-            });
-            workspace.usedToday = 0;
-          } catch (_) {}
-        }
-
-        if (workspace.usedToday >= workspace.dailyQuota && (!workspace.credits || workspace.credits <= 0)) {
-          return callback(new Error("452 4.4.5 Daily email quota exceeded for your workspace. Please upgrade your plan or top up credits."));
-        }
-
         // Asynchronously update apiKey lastUsedAt
         prisma.apiKey
           .update({
@@ -110,14 +93,7 @@ export function createSendportSmtpServer() {
 
         const envelopeFrom = session.envelope.mailFrom ? session.envelope.mailFrom.address : "sender@getsendport.com";
         const fromAddress = parsed.from?.text || envelopeFrom;
-        const toAddresses = (parsed.to
-          ? Array.isArray(parsed.to)
-            ? parsed.to.map((t) => t.text)
-            : [parsed.to.text]
-          : session.envelope.rcptTo.map((r) => r.address)
-        ).filter(Boolean);
-
-
+        const toAddresses = session.envelope.rcptTo.map(r => r.address);
         const subject = parsed.subject || "(No Subject)";
         const html = parsed.html || (parsed.text ? `<p>${parsed.text.replace(/\n/g, "<br/>")}</p>` : "");
         const text = parsed.text || "";
@@ -143,7 +119,7 @@ export function createSendportSmtpServer() {
           attachments: attachments.length > 0 ? attachments : undefined,
         });
 
-        console.log(`[SMTP RELAY DELIVERED] Message ${result.id} dispatched for ${workspaceId} to ${toAddresses.join(", ")}`);
+        if (result.status === "failed") return callback(Object.assign(new Error("Delivery failed"), { responseCode: 550 }));
         return callback(null, `250 2.0.0 OK: Message accepted for delivery as ${result.id}`);
       } catch (err: any) {
         console.error("[SMTP PROCESS ERROR]", err);

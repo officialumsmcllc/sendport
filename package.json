@@ -5,40 +5,53 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "migrate:deploy": "prisma migrate deploy",
     "db:migrate": "prisma migrate deploy",
     "start": "next start -H 0.0.0.0",
     "smtp": "tsx server/smtp-relay.ts",
-    "lint": "next lint",
-    "postinstall": "prisma generate"
+    "lint": "eslint app lib components server tests proxy.ts instrumentation.ts",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "worker": "tsx server/worker.ts",
+    "test:db": "tsx --test tests/postgres.integration.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.4.1",
+    "@prisma/client": "6.19.3",
     "clsx": "^2.1.1",
     "googleapis": "^188.0.0",
     "lucide-react": "^1.16.0",
-    "mailparser": "^3.9.36",
-    "next": "15.2.1",
-    "nodemailer": "^6.10.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "smtp-server": "^3.19.17",
+    "mailparser": "3.15.6",
+    "next": "16.5.3",
+    "nodemailer": "10.6.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "smtp-server": "3.22.1",
     "tailwind-merge": "^3.0.2"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.16",
     "@types/mailparser": "^3.9.0",
     "@types/node": "^22.13.9",
-    "@types/nodemailer": "^6.4.17",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
+    "@types/nodemailer": "6.4.24",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
     "@types/smtp-server": "^3.5.13",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.3",
-    "prisma": "^6.4.1",
+    "prisma": "6.19.3",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.23.15",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "eslint": "^9.39.1",
+    "typescript-eslint": "^8.50.0"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.0",
+      "effect": "^3.22.1"
+    },
+    "postcss-selector-parser@<6.1.5": "6.1.5"
   }
 }

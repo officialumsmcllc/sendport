@@ -1,8 +1,8 @@
+import { effectiveWorkspace } from "@/lib/payments/entitlements";
 import { NextRequest } from "next/server";
 import { getCurrentUser } from "./session";
 import { isSuperAdminUser } from "./admin-guard";
 import { prisma } from "@/lib/db/prisma";
-import { ensureDbSchema } from "@/lib/db/ensure-schema";
 
 export interface AuthContext {
   user: {
@@ -20,29 +20,6 @@ export interface AuthContext {
     usedToday: number;
     quotaResetAt?: Date;
   };
-}
-
-/**
- * Ensures workspace daily quota automatically resets at midnight (00:00:00).
- */
-async function autoResetDailyQuotaIfExpired(workspace: any) {
-  if (!workspace) return;
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-
-  if (!workspace.quotaResetAt || new Date(workspace.quotaResetAt) < startOfToday) {
-    try {
-      await prisma.workspace.update({
-        where: { id: workspace.id },
-        data: {
-          usedToday: 0,
-          quotaResetAt: new Date(),
-        },
-      });
-      workspace.usedToday = 0;
-      workspace.quotaResetAt = new Date();
-    } catch (_) {}
-  }
 }
 
 /**
@@ -68,7 +45,6 @@ export async function getAuthContext(req?: NextRequest): Promise<AuthContext | n
         });
 
         if (apiKey?.workspace && apiKey?.user) {
-          await autoResetDailyQuotaIfExpired(apiKey.workspace);
 
           return {
             user: {
@@ -77,7 +53,7 @@ export async function getAuthContext(req?: NextRequest): Promise<AuthContext | n
               name: apiKey.user.name,
               role: apiKey.user.role,
             },
-            workspace: apiKey.workspace,
+            workspace: effectiveWorkspace(apiKey.workspace),
           };
         }
       }
@@ -245,7 +221,6 @@ export async function getAuthContext(req?: NextRequest): Promise<AuthContext | n
           const uniqueSuffix = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
           const slug = `ws-${userSlug}-${uniqueSuffix}`;
           const isSuperPlan = user.role === "ADMIN";
-          await ensureDbSchema();
           workspace = await prisma.workspace.create({
             data: {
               name: `${user.name || user.email.split("@")[0]}'s Workspace`,
@@ -312,7 +287,6 @@ export async function getAuthContext(req?: NextRequest): Promise<AuthContext | n
           } catch (_) {}
         }
 
-        await autoResetDailyQuotaIfExpired(workspace);
 
         return {
           user: {
@@ -321,7 +295,7 @@ export async function getAuthContext(req?: NextRequest): Promise<AuthContext | n
             name: user.name,
             role: user.role,
           },
-          workspace,
+          workspace: effectiveWorkspace(workspace),
         };
       }
     } catch (err) {

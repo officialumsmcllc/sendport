@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
     }
 
     const emails = await prisma.emailLog.findMany({
+      omit: { deliveryData: true, unsubscribeToken: true },
       where,
       take: limit,
       orderBy: { createdAt: "desc" },

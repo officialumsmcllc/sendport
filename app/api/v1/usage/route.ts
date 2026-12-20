@@ -1,3 +1,4 @@
+import { effectiveWorkspace } from "@/lib/payments/entitlements";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { getAuthContext } from "@/lib/auth/workspace-auth";
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "WorkspaceNotFound" }, { status: 404 });
     }
 
-    const workspace = workspaceData;
+    const workspace = effectiveWorkspace(workspaceData);
     const remainingToday = Math.max(0, workspace.dailyQuota - workspace.usedToday);
     const totalContacts = workspace.audiences.reduce(
       (sum, aud) => sum + (aud._count?.contacts || 0),

@@ -14,7 +14,7 @@ export async function GET() {
 
     const transactions = await prisma.paymentTransaction.findMany({
       orderBy: { createdAt: "desc" },
-      include: { user: true },
+      include: { user: { select: { name: true, email: true } } },
     });
     return NextResponse.json({ transactions });
   } catch (error: any) {
@@ -34,13 +34,16 @@ export async function POST(req: NextRequest) {
 
     const tx = await prisma.paymentTransaction.findUnique({
       where: { id: transactionId },
-      include: { user: true },
+      include: { user: { select: { name: true, email: true } } },
     });
 
     if (!tx) {
       return NextResponse.json({ error: "Transaction not found" }, { status: 404 });
     }
 
+    if (tx.method === "CRYPTOMUS" || !["APPROVE", "REJECT"].includes(action)) {
+      return NextResponse.json({ error: "A verified provider confirmation is required for provider orders." }, { status: 409 });
+    }
     if (action === "APPROVE") {
       const result = await activatePaymentOrder(tx.id, adminNotes || "Payment verified by administrator.");
       if (!result.success) {
@@ -62,7 +65,7 @@ export async function POST(req: NextRequest) {
       });
     } else {
       const updated = await prisma.paymentTransaction.update({
-        where: { id: tx.id },
+        where: { id: tx.id, status: "PENDING" },
         data: {
           status: "REJECTED",
           adminNotes: adminNotes || "Invalid reference number or receipt not found.",

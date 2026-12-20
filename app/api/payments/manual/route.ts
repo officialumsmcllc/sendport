@@ -17,9 +17,13 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { plan, amount, currency, method, referenceId, senderName, senderPhone, receiptUrl, isCreditTopup, creditsPurchased } = body;
 
+    if (method === "CRYPTOMUS" || (isCreditTopup ? ![10000, 50000, 200000].includes(Number(creditsPurchased)) : !["GROWTH","SCALE_PRO"].includes(plan))) {
+      return NextResponse.json({ error: "Invalid manual purchase." }, { status: 400 });
+    }
     const transaction = await prisma.paymentTransaction.create({
       data: {
         userId: auth.user.id,
+        workspaceId: auth.workspace.id,
         plan: plan || (isCreditTopup ? "CREDIT_TOPUP" : "GROWTH"),
         amount: parseFloat(amount) || 20,
         currency: currency || "USD",

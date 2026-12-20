@@ -74,10 +74,8 @@ export default function LogsPage() {
         body: JSON.stringify({ emailId }),
       });
       const data = await res.json();
-      if (res.ok && data.deliveredCount > 0) {
-        showToast("Email re-delivered successfully in real-time!", "success");
-      } else if (res.ok) {
-        showToast("Retry attempted: Destination server still enforcing policy check.", "info");
+      if (res.ok) {
+        showToast(data.message, data.queuedCount ? "success" : "info");
       } else {
         showToast(data.error || "Retry failed", "error");
       }
@@ -95,14 +93,11 @@ export default function LogsPage() {
       const res = await fetch("/api/v1/emails/retry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ allBounced: true }),
+        body: JSON.stringify({ allBounced: true, filterDomain: domainFilter === "ALL" ? undefined : domainFilter }),
       });
       const data = await res.json();
       if (res.ok) {
-        showToast(
-          `Processed ${data.retriedCount} emails: ${data.deliveredCount} delivered successfully!`,
-          data.deliveredCount > 0 ? "success" : "info"
-        );
+        showToast(data.message, data.queuedCount ? "success" : "info");
       } else {
         showToast(data.error || "Bulk retry failed", "error");
       }
@@ -127,7 +122,7 @@ export default function LogsPage() {
     return matchStatus && matchDomain && matchSearch;
   });
 
-  const bouncedCount = logs.filter((l) => l.status === "BOUNCED").length;
+  const retryableCount = logs.filter((l) => l.retryable).length;
 
   return (
     <div className="space-y-6">
@@ -184,7 +179,7 @@ export default function LogsPage() {
       </div>
 
       {/* BOUNCE RETRY BANNER */}
-      {bouncedCount > 0 && (
+      {retryableCount > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-900">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-rose-100 text-rose-600">
@@ -192,10 +187,10 @@ export default function LogsPage() {
             </div>
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-rose-800">
-                {bouncedCount} Bounced Email{bouncedCount > 1 ? "s" : ""} Recorded
+                {retryableCount} Failed Email{retryableCount > 1 ? "s" : ""} Recorded
               </h4>
               <p className="text-xs text-rose-600 mt-0.5">
-                Sendport Engine has been updated with Hostinger Enterprise cascade and DoH fallback. Re-dispatch them now.
+                Retry up to 30 failed messages. Unsubscribed recipients will be skipped.
               </p>
             </div>
           </div>
@@ -205,7 +200,7 @@ export default function LogsPage() {
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-rose-700 transition-all disabled:opacity-50 whitespace-nowrap"
           >
             <RotateCw className={`w-3.5 h-3.5 ${retryingAll ? "animate-spin" : ""}`} />
-            {retryingAll ? "Retrying..." : `Retry All Bounced (${bouncedCount})`}
+            {retryingAll ? "Retrying..." : `Retry failed (${retryableCount})`}
           </button>
         </div>
       )}
@@ -244,7 +239,7 @@ export default function LogsPage() {
 
         {/* STATUS FILTER TABS */}
         <div className="flex items-center gap-1 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-          {["ALL", "DELIVERED", "OPENED", "CLICKED", "BOUNCED", "FAILED"].map((st) => (
+          {["ALL", "DELIVERED", "OPENED", "CLICKED", "BOUNCED", "FAILED", "QUEUED", "SENDING", "CANCELLED"].map((st) => (
             <button
               key={st}
               onClick={() => setFilter(st)}
@@ -340,11 +335,11 @@ export default function LogsPage() {
                       {log.date ? `${log.date} ${log.time}` : log.time}
                     </td>
                     <td className="px-5 py-4 text-right">
-                      {(log.status === "BOUNCED" || log.status === "FAILED") ? (
+                      {log.retryable ? (
                         <button
                           onClick={() => handleRetrySingle(log.id)}
                           disabled={retryingId === log.id}
-                          title="Retry delivery in real-time"
+                          title="Queue for retry"
                           className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 px-2 py-1 text-[11px] font-bold transition-all disabled:opacity-50"
                         >
                           <RotateCw className={`w-3 h-3 ${retryingId === log.id ? "animate-spin" : ""}`} />

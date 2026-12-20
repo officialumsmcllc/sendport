@@ -72,9 +72,6 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const startOfToday = new Date();
-    startOfToday.setUTCHours(0, 0, 0, 0);
-
     // Build log filter - strictly bounded to this user's workspace & domains
     const logWhere: any = {
       OR: [
@@ -93,13 +90,12 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    const [total, delivered, opened, clicked, bounced, todayCount, apiKeysCount, logs] = await Promise.all([
+    const [total, delivered, opened, clicked, bounced, apiKeysCount, logs] = await Promise.all([
       prisma.emailLog.count({ where: logWhere }),
       prisma.emailLog.count({ where: { ...logWhere, status: "DELIVERED" } }),
       prisma.emailLog.count({ where: { ...logWhere, status: "OPENED" } }),
       prisma.emailLog.count({ where: { ...logWhere, status: "CLICKED" } }),
       prisma.emailLog.count({ where: { ...logWhere, status: "BOUNCED" } }),
-      prisma.emailLog.count({ where: { workspaceId: { in: allWorkspaceIds }, createdAt: { gte: startOfToday } } }),
       prisma.apiKey.count({
         where: {
           OR: [
@@ -120,6 +116,9 @@ export async function GET(req: NextRequest) {
           status: true,
           createdAt: true,
           dkimSigned: true,
+          campaignId: true,
+          workspaceId: true,
+          attempts: true,
           domainId: true,
           domain: {
             select: {
@@ -141,6 +140,7 @@ export async function GET(req: NextRequest) {
       time: new Date(l.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       date: new Date(l.createdAt).toLocaleDateString([], { month: "short", day: "numeric" }),
       dkim: l.dkimSigned,
+      retryable: l.status === "FAILED" && l.attempts > 0 && !l.campaignId && l.workspaceId === workspaceId,
       domain: l.domain?.name || (l.from?.includes("@") ? l.from.split("@")[1]?.replace(/[<>]/g, "").trim() : "unknown") || "unknown",
       domainId: l.domainId,
     }));
@@ -154,21 +154,13 @@ export async function GET(req: NextRequest) {
       clickRate: total > 0 ? `${Math.round((clicked / total) * 100)}%` : "0%",
       bounced,
       bounceRate: total > 0 ? `${Math.round((bounced / total) * 100)}%` : "0%",
-      usedToday: todayCount,
+      usedToday: auth.workspace.usedToday,
       dailyQuota: auth.workspace.dailyQuota || 100,
       credits: (auth.workspace as any).credits || 0,
       plan: auth.workspace.plan || "STARTER",
       planExpiresAt: (auth.workspace as any).planExpiresAt || null,
       isPlanExpired: Boolean((auth.workspace as any).isPlanExpired),
     };
-
-    // Update real-time daily counter
-    prisma.workspace
-      .update({
-        where: { id: workspaceId },
-        data: { usedToday: todayCount },
-      })
-      .catch(() => {});
 
     return NextResponse.json({
       authenticated: true,
@@ -178,14 +170,14 @@ export async function GET(req: NextRequest) {
           {
             workspace: {
               ...auth.workspace,
-              usedToday: todayCount,
+              usedToday: auth.workspace.usedToday,
             },
           },
         ],
       },
       workspace: {
         ...auth.workspace,
-        usedToday: todayCount,
+        usedToday: auth.workspace.usedToday,
       },
       domains,
       apiKeysCount,

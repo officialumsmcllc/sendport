@@ -14,6 +14,7 @@ export async function GET(
 
     const { id } = await params;
     const email = await prisma.emailLog.findFirst({
+      omit: { deliveryData: true, unsubscribeToken: true },
       where: {
         workspaceId: auth.workspace.id,
         OR: [{ messageId: id }, { id }],

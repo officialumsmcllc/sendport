@@ -1,7 +1,12 @@
 #!/bin/bash
 set -e
+test -s /etc/sendport-mta.env || { echo "Provision a root-only /etc/sendport-mta.env with MTA_SECRET_KEY first"; exit 1; }
+chmod 600 /etc/sendport-mta.env
+test -s /etc/letsencrypt/live/mail.getsendport.com/fullchain.pem
+test -s /etc/letsencrypt/live/mail.getsendport.com/privkey.pem
 
-echo "🚀 [1/5] Updating packages & installing curl, python, nginx..."
+SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "[1/5] Installing dependencies"
 apt-get update -y
 apt-get install -y python3 python3-pip python3-venv nginx curl ufw git
 
@@ -13,8 +18,8 @@ python3 -m venv venv
 ./venv/bin/pip install --upgrade pip
 ./venv/bin/pip install fastapi uvicorn aiosmtplib dnspython dkimpy pydantic
 
-echo "⚙️ [3/5] Downloading MTA Engine..."
-curl -sSL -o /opt/sendport-mta/mta_daemon.py https://raw.githubusercontent.com/officialumsmcllc/sendport/main/server/mta_daemon.py
+echo "[3/5] Installing the local MTA release"
+install -m 0644 "$SOURCE_DIR/mta_daemon.py" /opt/sendport-mta/mta_daemon.py
 
 echo "🔧 [4/5] Creating Systemd Service..."
 cat << 'SERVICE' > /etc/systemd/system/sendport-mta.service
@@ -30,7 +35,8 @@ ExecStart=/opt/sendport-mta/venv/bin/python /opt/sendport-mta/mta_daemon.py
 Restart=always
 RestartSec=3
 Environment=PORT=8000
-Environment=MTA_SECRET_KEY=sendport_mta_master_secret_key_2026
+EnvironmentFile=/etc/sendport-mta.env
+Environment=MTA_BIND=127.0.0.1
 Environment=MTA_HELO_HOST=mail.getsendport.com
 
 [Install]
@@ -44,8 +50,11 @@ systemctl restart sendport-mta
 echo "🌐 [5/5] Configuring Nginx Reverse Proxy..."
 cat << 'NGINX' > /etc/nginx/sites-available/default
 server {
-    listen 80 default_server;
-    listen [::]:80 default_server;
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    ssl_certificate /etc/letsencrypt/live/mail.getsendport.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mail.getsendport.com/privkey.pem;
+    client_max_body_size 20m;
     server_name mail.getsendport.com;
 
     location / {

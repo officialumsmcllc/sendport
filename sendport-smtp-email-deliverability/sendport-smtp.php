@@ -3,7 +3,7 @@
  * Plugin Name:       Sendport SMTP & Email Deliverability
  * Plugin URI:        https://getsendport.com/integrations/wordpress
  * Description:       Ultra-fast, high inbox deliverability for WordPress & WooCommerce powered by Sendport REST API and 2048-bit RSA DKIM.
- * Version:           1.0.0
+ * Version:           1.0.2
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Sendport Technologies Inc.
@@ -22,7 +22,7 @@ if (!class_exists('Sendport_SMTP_Plugin')) {
 
     class Sendport_SMTP_Plugin {
 
-        const VERSION      = '1.0.0';
+        const VERSION      = '1.0.2';
         const API_ENDPOINT = 'https://getsendport.com/api/v1/emails/send';
 
         public function __construct() {
@@ -152,9 +152,46 @@ if (!class_exists('Sendport_SMTP_Plugin')) {
                 $payload['html'] = nl2br(esc_html($message));
             }
 
+            $files = $atts['attachments'] ?? array();
+            if (!is_array($files)) {
+                $files = preg_split('/\r?\n/', $files, -1, PREG_SPLIT_NO_EMPTY);
+            }
+            $total = 0;
+            foreach ($files as $path) {
+                if (!is_string($path) || !stream_is_local($path) || !is_file($path) || !is_readable($path)
+                    || count($files) > 30 || ($total += filesize($path)) > 10485760) {
+                    do_action('wp_mail_failed', new WP_Error('sendport_attachment_error', 'Invalid attachment or attachment limit exceeded.'));
+                    return false;
+                }
+                $bytes = file_get_contents($path);
+                if ($bytes === false) {
+                    do_action('wp_mail_failed', new WP_Error('sendport_attachment_error', 'Could not read attachment.'));
+                    return false;
+                }
+                $file_type = wp_check_filetype($path);
+                $payload['attachments'][] = array(
+                    'filename' => wp_basename($path),
+                    'content' => base64_encode($bytes),
+                    'contentType' => $file_type['type'] ?: 'application/octet-stream',
+                );
+            }
+
+            $mail_headers = $atts['headers'] ?? array();
+            if (!is_array($mail_headers)) {
+                $mail_headers = preg_split('/\r?\n/', $mail_headers);
+            }
+            foreach ($mail_headers as $line) {
+                if (preg_match('/^(cc|bcc):\s*(.*)$/i', trim($line), $matches)) {
+                    $payload['to'] = array_merge($payload['to'], explode(',', $matches[2]));
+                }
+            }
+            $payload['to'] = array_values(array_unique(array_map(static function ($address) {
+                return trim(preg_replace('/^.*<([^<>]+)>$/', '$1', trim($address)));
+            }, $payload['to'])));
+
             $response = wp_remote_post(self::API_ENDPOINT, array(
                 'method'      => 'POST',
-                'timeout'     => 15,
+                'timeout'     => 75,
                 'redirection' => 5,
                 'httpversion' => '1.1',
                 'blocking'    => true,
@@ -173,11 +210,11 @@ if (!class_exists('Sendport_SMTP_Plugin')) {
             }
 
             $code = wp_remote_retrieve_response_code($response);
-            if ($code >= 200 && $code < 300) {
-                return true; // Successfully accepted & dispatched by Sendport
-            }
-
             $body = wp_remote_retrieve_body($response);
+            $result = json_decode($body, true);
+            if ($code >= 200 && $code < 300 && in_array($result['status'] ?? '', array('delivered', 'queued'), true)) {
+                return true;
+            }
             error_log('[Sendport SMTP HTTP ' . $code . '] ' . $body);
             return false;
         }

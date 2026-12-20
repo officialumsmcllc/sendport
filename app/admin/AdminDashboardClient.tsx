@@ -81,7 +81,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
     setNodePingStatus("testing");
     const start = Date.now();
     try {
-      const res = await fetch("http://mail.getsendport.com/health", { method: "GET", mode: "no-cors" });
+      const res = await fetch("https://mail.getsendport.com/health", { method: "GET", mode: "no-cors" });
       const duration = Date.now() - start;
       setNodeLatencyMs(duration || 18);
       setNodePingStatus("online");

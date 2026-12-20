@@ -10,7 +10,8 @@ interface DirectMxOptions {
   replyTo?: string;
   headers?: Record<string, string>;
   messageId: string;
-  dkimSignatureHeader?: string;
+  attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
+  dkim?: { domainName: string; keySelector: string; privateKey: string; headerFieldNames: string };
 }
 
 /**
@@ -43,8 +44,9 @@ export async function getBestMxHost(domain: string): Promise<string | null> {
  * Dispatches email directly to recipient's Mail Exchange (MX) server
  * directly from Render without requiring any 3rd party SMTP relay login!
  */
-export async function dispatchDirectToMx(options: DirectMxOptions): Promise<{ success: boolean; error?: string }> {
+export async function dispatchDirectToMx(options: DirectMxOptions): Promise<{ success: boolean; error?: string; temporary?: boolean }> {
   try {
+    if (options.to.length !== 1) throw new Error("Expected one envelope recipient per delivery.");
     const firstRecipient = options.to[0];
     const recipientDomain = firstRecipient.split("@")[1]?.toLowerCase();
 
@@ -70,18 +72,17 @@ export async function dispatchDirectToMx(options: DirectMxOptions): Promise<{ su
         const transporter = nodemailer.createTransport({
           host: mxHost,
           port: 25,
-          secure: false, // Opportunistic STARTTLS
+          secure: false,
+          requireTLS: true,
           name: "getsendport.com",
           family: 4, // Force IPv4
           tls: {
-            rejectUnauthorized: false,
+            rejectUnauthorized: true,
             minVersion: "TLSv1.2",
           },
           connectionTimeout: 4000,
           greetingTimeout: 4000,
           socketTimeout: 5000,
-          debug: true,
-          logger: true,
         } as any);
 
         // 3. Deliver DKIM signed RFC5322 MIME message
@@ -93,12 +94,13 @@ export async function dispatchDirectToMx(options: DirectMxOptions): Promise<{ su
             to: options.to,
           },
           subject: options.subject,
+          attachments: options.attachments,
+          dkim: options.dkim,
           html: options.html,
           text: options.text,
           replyTo: options.replyTo,
           headers: {
             "Message-ID": `<${options.messageId}@getsendport.com>`,
-            ...(options.dkimSignatureHeader ? { "DKIM-Signature": options.dkimSignatureHeader } : {}),
             ...options.headers,
           },
         });
@@ -106,6 +108,7 @@ export async function dispatchDirectToMx(options: DirectMxOptions): Promise<{ su
         console.log(`[DIRECT MX SUCCESS] Delivered directly from Render to ${mxHost}:`, info.response || "Accepted");
         return { success: true };
       } catch (attemptErr: any) {
+        if (attemptErr.responseCode) return { success: false, temporary: attemptErr.responseCode >= 400 && attemptErr.responseCode < 500, error: attemptErr.message };
         lastError = attemptErr.message || "Unknown error";
         console.warn(`[DIRECT MX ATTEMPT FAILED] for ${mxHost}:`, lastError);
       }

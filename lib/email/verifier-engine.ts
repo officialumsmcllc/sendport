@@ -1,3 +1,4 @@
+import { mtaConfig } from "@/lib/email/mta";
 
 import dns from "dns/promises";
 
@@ -168,8 +169,6 @@ export async function verifyEmailDeliverability(email: string): Promise<EmailVer
   }
 
   // 4. Live SMTP Handshake (via Dedicated Autonomous AlphaVPS MTA)
-  const mtaServerUrl = process.env.MTA_SERVER_URL || "http://mail.getsendport.com";
-  const mtaSecretKey = process.env.MTA_SECRET_KEY || "sendport_mta_master_secret_key_2026";
 
   let smtpChecked = false;
   let smtpCode: number | undefined = undefined;
@@ -178,7 +177,9 @@ export async function verifyEmailDeliverability(email: string): Promise<EmailVer
   let isHardBounce = false;
 
   try {
+    const { mtaServerUrl, mtaSecretKey } = mtaConfig();
     const probeRes = await fetch(`${mtaServerUrl}/v1/verify-mailbox`, {
+      redirect: "error",
       method: "POST",
       headers: {
         "Content-Type": "application/json",

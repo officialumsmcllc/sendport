@@ -114,6 +114,7 @@ export default function AudiencesPage() {
   const [broadcastHtml, setBroadcastHtml] = useState(
     "<h1>Hello {{first_name}},</h1>\n<p>We're thrilled to share our latest product updates with you.</p>\n<p>Best regards,<br/>Team</p>"
   );
+  const submission = useRef<{ body: string; key: string } | null>(null);
   const [broadcastSending, setBroadcastSending] = useState(false);
   const [broadcastProgress, setBroadcastProgress] = useState<{
     sent: number;
@@ -651,20 +652,22 @@ export default function AudiencesPage() {
         finished: false,
       });
 
-      const res = await fetch("/api/v1/broadcasts/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const body = JSON.stringify({
           audienceId: selectedAudience,
           subject: broadcastSubject.trim(),
           fromName: broadcastFromName.trim() || undefined,
           fromEmail: broadcastFromEmail.trim(),
           htmlContent: broadcastHtml,
-        }),
+      });
+      if (submission.current?.body !== body) submission.current = { body, key: crypto.randomUUID() };
+      const res = await fetch("/api/v1/broadcasts/send", {
+        method: "POST", body,
+        headers: { "Content-Type": "application/json", "Idempotency-Key": submission.current.key },
       });
 
       const json = await res.json();
       if (res.ok) {
+        submission.current = null;
         setBroadcastProgress({
           sent: json.sentCount || 0,
           failed: json.failedCount || 0,
@@ -1791,7 +1794,7 @@ export default function AudiencesPage() {
                   )}
                   <span>
                     {broadcastProgress.finished
-                      ? "Broadcast Dispatch Complete!"
+                      ? "Broadcast accepted for background delivery."
                       : "Dispatching batch emails across high-speed MTA..."}
                   </span>
                 </div>

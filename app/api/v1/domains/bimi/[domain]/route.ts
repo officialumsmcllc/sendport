@@ -3,7 +3,6 @@ import { prisma } from "@/lib/db/prisma";
 import { getAuthContext } from "@/lib/auth/workspace-auth";
 import { sanitizeAndValidateBimiSvg } from "@/lib/bimi/sanitizer";
 import { siteConfig } from "@/lib/config/site";
-import { ensureDbSchema } from "@/lib/db/ensure-schema";
 
 interface RouteParams {
   params: Promise<{ domain: string }>;
@@ -33,7 +32,6 @@ function generateDefaultBimiSvg(domain: string): string {
  */
 export async function GET(req: NextRequest, { params }: RouteParams) {
   try {
-    await ensureDbSchema();
     const { domain: rawDomain } = await params;
     const cleanDomain = (rawDomain || "").toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/.*$/, "").replace(/\.svg$/i, "").trim();
 
@@ -69,7 +67,6 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
  */
 export async function POST(req: NextRequest, { params }: RouteParams) {
   try {
-    await ensureDbSchema();
     const auth = await getAuthContext(req);
     if (!auth) {
       return NextResponse.json({ error: "Unauthorized. Please log in or provide an API key." }, { status: 401 });
@@ -152,7 +149,6 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
  */
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
   try {
-    await ensureDbSchema();
     const auth = await getAuthContext(req);
     if (!auth) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

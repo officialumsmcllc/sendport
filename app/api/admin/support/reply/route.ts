@@ -133,7 +133,8 @@ ${replyText.trim()}
           text: `${replyText}\n\n---\nOriginal Message (${ticket.ticketNumber}):\n${ticket.message}`,
           replyTo: "support@getsendport.com",
         });
-        emailDelivered = true;
+        emailDelivered = result.status === "delivered";
+        deliveryError = result.error || (result.status === "queued" ? "Queued for delivery." : undefined);
         deliveryMessageId = result.id;
       } catch (err: any) {
         console.error("[SUPPORT_REPLY_DISPATCH_WARNING]", err);

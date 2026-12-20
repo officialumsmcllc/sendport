@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { getCurrentUser } from "@/lib/auth/session";
-import { ensureDbSchema } from "@/lib/db/ensure-schema";
 
 export async function POST(req: NextRequest) {
   try {
-    await ensureDbSchema();
     const session = await getCurrentUser();
 
     if (!session || !session.userId) {

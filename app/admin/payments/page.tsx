@@ -667,7 +667,7 @@ export default function AdminPaymentsPage() {
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          {tx.status === "PENDING" ? (
+                          {tx.method === "CRYPTOMUS" && tx.status === "PENDING" ? "Awaiting provider confirmation" : tx.status === "PENDING" ? (
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 onClick={() => handleAction(tx.id, "APPROVE")}
@@ -1389,7 +1389,7 @@ export default function AdminPaymentsPage() {
 
                 {/* Modal Inline Action Triggers */}
                 <div className="pt-4 border-t border-white/5 space-y-2">
-                  {previewSlip.status === "PENDING" ? (
+                  {previewSlip.method === "CRYPTOMUS" && previewSlip.status === "PENDING" ? "Awaiting provider confirmation" : previewSlip.status === "PENDING" ? (
                     <>
                       <button
                         onClick={async () => {

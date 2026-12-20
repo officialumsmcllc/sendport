@@ -25,7 +25,7 @@ export async function GET(
       where: { clickToken: token },
     });
 
-    if (emailLog) {
+    if (emailLog && ["DELIVERED", "OPENED", "CLICKED"].includes(emailLog.status)) {
       await prisma.emailLog.update({
         where: { id: emailLog.id },
         data: {

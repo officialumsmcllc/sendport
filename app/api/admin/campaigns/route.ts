@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
             by: ["status"],
             where: {
               workspaceId: b.workspaceId,
-              subject: b.subject,
+              campaignId: b.id,
             },
             _count: { id: true },
           });
@@ -81,7 +81,7 @@ export async function GET(req: NextRequest) {
             const statusUpper = (s.status || "").toUpperCase();
             if (statusUpper === "DELIVERED" || statusUpper === "OPENED" || statusUpper === "CLICKED") {
               actualDelivered += s._count.id;
-            } else if (statusUpper === "FAILED" || statusUpper === "BOUNCED" || statusUpper === "COMPLAINED") {
+            } else if (statusUpper === "FAILED" || statusUpper === "BOUNCED" || statusUpper === "CANCELLED" || statusUpper === "COMPLAINED") {
               actualFailed += s._count.id;
             } else {
               actualPending += s._count.id;

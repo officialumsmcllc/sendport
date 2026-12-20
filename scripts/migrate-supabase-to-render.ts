@@ -1,7 +1,13 @@
 import { PrismaClient } from "@prisma/client";
 
-const sourceUrl = "postgresql://postgres.wdmhfrbygqrcjxebjlrk:rf.%26HN%243im%23%2F2BK@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres?connection_limit=5";
-const targetUrl = "postgresql://getsendport:W6q0nB9dEcusuWystP3goh9BDPJ6gs72@dpg-dbd7gmrncjis73bd5vpg-a.oregon-postgres.render.com/getsendport";
+function deploymentUrl(name: string): string {
+  const url = process.env[name];
+  if (!url) throw new Error("Missing " + name);
+  return url;
+}
+
+const sourceUrl = deploymentUrl("SUPABASE_DATABASE_URL");
+const targetUrl = deploymentUrl("RENDER_DATABASE_URL");
 
 const srcPrisma = new PrismaClient({
   datasources: { db: { url: sourceUrl } },

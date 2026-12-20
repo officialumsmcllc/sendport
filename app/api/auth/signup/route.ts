@@ -3,7 +3,6 @@ import { prisma } from "@/lib/db/prisma";
 import { hashPassword } from "@/lib/auth/password";
 import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { isSuperAdminEmail } from "@/lib/auth/admin-guard";
-import { ensureDbSchema } from "@/lib/db/ensure-schema";
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,7 +26,6 @@ export async function POST(req: NextRequest) {
     const normalizedEmail = email.toLowerCase().trim();
 
     // Ensure database columns (like credits) exist in PostgreSQL
-    await ensureDbSchema();
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({

@@ -154,7 +154,7 @@ export default function AdminCampaignsPage() {
   const handleResend = async (blastId: string) => {
     try {
       setRetryingId(blastId);
-      setActionMessage("Initiating campaign resend via Autonomous MTA...");
+      setActionMessage("Scheduling failed deliveries...");
       const res = await fetch("/api/admin/campaigns/retry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -162,7 +162,7 @@ export default function AdminCampaignsPage() {
       });
       const data = await res.json();
       if (res.ok) {
-        setActionMessage(`🚀 Dispatched! ${data.message || "Sending live..."}`);
+        setActionMessage(data.message);
         fetchCampaignsData(false);
       } else {
         setActionMessage(`❌ Error: ${data.error || "Failed to resend"}`);
@@ -693,9 +693,9 @@ export default function AdminCampaignsPage() {
                           ) : (
                             <button
                               onClick={() => handleResend(c.id)}
-                              disabled={retryingId === c.id}
+                              disabled={retryingId === c.id || !c.failedCount || c.status === "STOPPED"}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 disabled:opacity-50 shadow-sm"
-                              title="Resend this campaign using the new clean deliverability engine"
+                              title="Retry failed deliveries only"
                             >
                               {retryingId === c.id ? (
                                 <>
@@ -705,7 +705,7 @@ export default function AdminCampaignsPage() {
                               ) : (
                                 <>
                                   <Send className="w-3 h-3" />
-                                  <span>Resend</span>
+                                  <span>Retry failed</span>
                                 </>
                               )}
                             </button>

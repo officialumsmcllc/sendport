@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
+import { QuotaError } from "@/lib/payments/entitlements";
 import { sendEmailEngine } from "@/lib/email/dispatcher";
 import { validateEmailWithMx } from "@/lib/email/validator";
 import { getAuthContext } from "@/lib/auth/workspace-auth";
@@ -30,18 +30,6 @@ export async function POST(req: NextRequest) {
     }
 
     const recipientList = Array.isArray(to) ? to : [to];
-    const availableCredits = (workspace as any).credits || 0;
-
-    // Daily Quota & Pay-As-You-Go Credits Enforcement
-    if (workspace.usedToday >= workspace.dailyQuota && availableCredits < recipientList.length) {
-      return NextResponse.json(
-        {
-          error: `Daily email quota reached (${workspace.usedToday}/${workspace.dailyQuota}) and insufficient top-up credits (${availableCredits} available). Top up credits or upgrade plan at /dashboard/billing to send more.`,
-        },
-        { status: 429 }
-      );
-    }
-
     // Pre-flight recipient syntax & DNS MX validation (prevents hard bounces and mailbox suspensions)
     for (const recipient of recipientList) {
       const val = await validateEmailWithMx(recipient);
@@ -51,24 +39,6 @@ export async function POST(req: NextRequest) {
           { status: 422 }
         );
       }
-    }
-
-    // Check suppression list across all recipients
-    const lowerRecipients = recipientList.map((r: string) => r.toLowerCase().trim());
-    const suppressed = await prisma.suppression.findFirst({
-      where: {
-        workspaceId: workspace.id,
-        email: { in: lowerRecipients },
-      },
-    });
-
-    if (suppressed) {
-      return NextResponse.json(
-        {
-          error: `Recipient '${suppressed.email}' is in your Suppression List (${suppressed.reason}). Email was not sent.`,
-        },
-        { status: 422 }
-      );
     }
 
     // Dispatch email
@@ -86,21 +56,11 @@ export async function POST(req: NextRequest) {
       attachments,
     });
 
-    // Real-time Quota Increment
-    prisma.workspace
-      .update({
-        where: { id: workspace.id },
-        data: {
-          usedToday: { increment: recipientList.length },
-        },
-      })
-      .catch((err) => console.error("Error updating workspace usedToday:", err));
-
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json(result, { status: result.status === "failed" ? 502 : result.status === "queued" ? 202 : 200 });
   } catch (error: any) {
     return NextResponse.json(
       { error: error.message || "Failed to dispatch email." },
-      { status: 422 }
+      { status: error instanceof QuotaError ? 429 : 422 }
     );
   }
 }

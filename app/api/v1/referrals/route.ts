@@ -3,47 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { getAuthContext } from "@/lib/auth/workspace-auth";
 
-async function ensureReferralTable() {
-  try {
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS "ReferralReward" (
-        "id" TEXT NOT NULL,
-        "referrerId" TEXT NOT NULL,
-        "referredEmail" TEXT,
-        "code" TEXT NOT NULL,
-        "commissionRate" DOUBLE PRECISION NOT NULL DEFAULT 0.20,
-        "amountEarned" DOUBLE PRECISION NOT NULL DEFAULT 0,
-        "currency" TEXT NOT NULL DEFAULT 'USD',
-        "status" TEXT NOT NULL DEFAULT 'PENDING',
-        "payoutMethod" TEXT,
-        "payoutAccount" TEXT,
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "ReferralReward_pkey" PRIMARY KEY ("id")
-      );
-    `);
-  } catch (e) {
-    try {
-      await prisma.$executeRawUnsafe(`
-        CREATE TABLE IF NOT EXISTS "ReferralReward" (
-          id TEXT PRIMARY KEY,
-          referrerId TEXT,
-          referredEmail TEXT,
-          code TEXT,
-          commissionRate REAL DEFAULT 0.20,
-          amountEarned REAL DEFAULT 0,
-          currency TEXT DEFAULT 'USD',
-          status TEXT DEFAULT 'PENDING',
-          payoutMethod TEXT,
-          payoutAccount TEXT,
-          createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-          updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
-        );
-      `);
-    } catch (e2) {}
-  }
-}
-
 export async function GET(req: NextRequest) {
   try {
     const auth = await getAuthContext(req);
@@ -51,7 +10,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    await ensureReferralTable();
 
     // User's referral code is derived deterministically or stored
     const userId = auth.user.id;
@@ -112,7 +70,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    await ensureReferralTable();
 
     const body = await req.json();
     const { action, payoutMethod, payoutAccount, amount } = body;

@@ -1,35 +1,8 @@
 
 import { prisma } from "@/lib/db/prisma";
 
-let isTableReady = false;
-
-export async function ensureSystemSettingTable(): Promise<void> {
-  if (isTableReady) return;
-  try {
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS "SystemSetting" (
-        "id" TEXT NOT NULL,
-        "key" TEXT NOT NULL,
-        "value" TEXT NOT NULL,
-        "category" TEXT NOT NULL DEFAULT 'GENERAL',
-        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT "SystemSetting_pkey" PRIMARY KEY ("id")
-      );
-    `);
-    await prisma.$executeRawUnsafe(`
-      CREATE UNIQUE INDEX IF NOT EXISTS "SystemSetting_key_key" ON "SystemSetting"("key");
-    `);
-    isTableReady = true;
-  } catch (err) {
-    // If table already exists or DB dialect differs, proceed
-    isTableReady = true;
-  }
-}
-
 export async function getSetting(key: string, defaultValue: string = ""): Promise<string> {
   try {
-    await ensureSystemSettingTable();
     const row = await prisma.systemSetting.findUnique({
       where: { key },
     });
@@ -44,7 +17,6 @@ export async function getSetting(key: string, defaultValue: string = ""): Promis
 
 export async function setSetting(key: string, value: string, category: string = "GENERAL"): Promise<boolean> {
   try {
-    await ensureSystemSettingTable();
     await prisma.systemSetting.upsert({
       where: { key },
       create: { key, value, category },
@@ -59,7 +31,6 @@ export async function setSetting(key: string, value: string, category: string = 
 
 export async function getAllSettings(): Promise<Record<string, string>> {
   try {
-    await ensureSystemSettingTable();
     const rows = await prisma.systemSetting.findMany();
     const map: Record<string, string> = {};
     for (const r of rows) {
@@ -77,7 +48,6 @@ export async function setManySettings(
   category: string = "GENERAL"
 ): Promise<boolean> {
   try {
-    await ensureSystemSettingTable();
     for (const [key, value] of Object.entries(settingsMap)) {
       if (value !== undefined && value !== null) {
         await prisma.systemSetting.upsert({

@@ -1,9 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 
+const url = process.env.RENDER_DATABASE_URL;
+if (!url) throw new Error("Missing RENDER_DATABASE_URL");
 const db = new PrismaClient({
   datasources: {
     db: {
-      url: "postgresql://getsendport:W6q0nB9dEcusuWystP3goh9BDPJ6gs72@dpg-dbd7gmrncjis73bd5vpg-a.oregon-postgres.render.com/getsendport",
+      url,
     },
   },
 });
