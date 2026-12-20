@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Split, Plus, Trash2, CheckCircle2, TrendingUp, X, RefreshCw, Play, Pause, Award } from "lucide-react";
 
 interface DbExperiment {
+  isSample?: boolean;
   id: string;
   title: string;
   subjectA: string;
@@ -20,6 +21,7 @@ interface DbExperiment {
 export default function AbTestingPage() {
   const [experiments, setExperiments] = useState<DbExperiment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [title, setTitle] = useState("");
@@ -36,13 +38,14 @@ export default function AbTestingPage() {
   const fetchExperiments = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/v1/experiments");
-      if (res.ok) {
-        const json = await res.json();
-        if (json.data) setExperiments(json.data);
-      }
-    } catch (err) {
-      console.error("Failed to load experiments", err);
+      const res = await fetch("/api/v1/experiments", { cache: "no-store" });
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      if (!Array.isArray(json.data)) throw new Error();
+      setExperiments(json.data);
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -76,7 +79,7 @@ export default function AbTestingPage() {
         setSubjectA("");
         setSubjectB("");
         setShowModal(false);
-        showToast("A/B Experiment saved to database successfully!");
+        showToast("Experiment created.");
       } else {
         const err = await res.json();
         showToast(err.message || "Failed to create experiment", "error");
@@ -101,7 +104,7 @@ export default function AbTestingPage() {
           prev.map((item) => (item.id === exp.id ? { ...item, status: nextStatus } : item))
         );
         showToast(`Experiment ${nextStatus === "ACTIVE" ? "resumed" : "paused"} successfully.`);
-      }
+      } else showToast("Failed to update status", "error");
     } catch {
       showToast("Failed to update status", "error");
     }
@@ -115,8 +118,8 @@ export default function AbTestingPage() {
       });
       if (res.ok) {
         setExperiments(experiments.filter((e) => e.id !== id));
-        showToast("Experiment deleted from database.");
-      }
+        showToast("Experiment deleted.");
+      } else showToast("Failed to delete experiment", "error");
     } catch {
       showToast("Failed to delete experiment", "error");
     }
@@ -146,6 +149,7 @@ export default function AbTestingPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={fetchExperiments}
+            disabled={loading}
             className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 shadow-sm"
             title="Refresh"
           >
@@ -153,6 +157,7 @@ export default function AbTestingPage() {
           </button>
           <button
             onClick={() => setShowModal(true)}
+            disabled={loading || loadFailed || submitting}
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" /> Create Experiment
@@ -162,7 +167,11 @@ export default function AbTestingPage() {
 
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-xs text-slate-400 font-medium">
-          Loading experiments from PostgreSQL database...
+          Loading experiments…
+        </div>
+      ) : loadFailed ? (
+        <div role="alert" className="ws-warning">
+          Couldn’t load experiments. <button className="underline" onClick={fetchExperiments}>Try again</button>
         </div>
       ) : experiments.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-card space-y-3">
@@ -181,8 +190,8 @@ export default function AbTestingPage() {
       ) : (
         <div className="space-y-4">
           {experiments.map((exp) => {
-            const isWinnerB = exp.opensB > exp.opensA;
-            const isWinnerA = exp.opensA > exp.opensB;
+            const isWinnerB = !exp.isSample && exp.opensB > exp.opensA;
+            const isWinnerA = !exp.isSample && exp.opensA > exp.opensB;
 
             return (
               <div
@@ -198,7 +207,7 @@ export default function AbTestingPage() {
                           : "bg-amber-50 text-amber-700 border-amber-200"
                       }`}
                     >
-                      {exp.status}
+                      {exp.isSample ? "Sample · " : ""}{exp.status}
                     </span>
                     <h3 className="text-base font-bold text-slate-900">{exp.title}</h3>
                   </div>
@@ -228,6 +237,7 @@ export default function AbTestingPage() {
                   </div>
                 </div>
 
+                {exp.isSample && <p className="text-sm text-slate-600">This example uses simulated opens and clicks. Create an experiment to compare your own subject lines.</p>}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* VARIANT A */}
                   <div
