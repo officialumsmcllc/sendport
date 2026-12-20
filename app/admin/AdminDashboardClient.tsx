@@ -3,45 +3,21 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  ShieldAlert,
-  Users,
-  CreditCard,
-  Mail,
-  Globe2,
-  Server,
-  TrendingUp,
-  DollarSign,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  ArrowRight,
-  RefreshCw,
-  Zap,
-  Activity,
-  Layers,
-  Sparkles,
-  Lock,
-  ExternalLink,
-  ShieldCheck,
-  FileText,
-  Terminal,
-  Cpu,
-  Search,
-  Check,
-  X,
-  Radio,
+  Users, CreditCard, Mail, Globe2, CheckCircle2, ArrowRight, RefreshCw,
+  Sparkles, ChevronRight, SlidersHorizontal, BookUser,
 } from "lucide-react";
+import DeliveryChart from "./DeliveryChart";
+import MailHealth from "./MailHealth";
 import type { AdminInitialData } from "@/lib/data/admin-overview";
 
 export default function AdminDashboardClient({ initialData }: { initialData: AdminInitialData }) {
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<any>(initialData);
+  const [data, setData] = useState(initialData);
   const [autoSync, setAutoSync] = useState(true);
   const [lastSynced, setLastSynced] = useState<string>("");
 
-  // Live Node Ping State
-  const [nodePingStatus, setNodePingStatus] = useState<"idle" | "testing" | "online" | "error">("idle");
-  const [nodeLatencyMs, setNodeLatencyMs] = useState<number | null>(null);
+  const [syncError, setSyncError] = useState(false);
+  const inFlight = React.useRef(false);
 
   // Quick Plan Upgrade Modal State
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -52,17 +28,21 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
   const [upgradeSuccessMsg, setUpgradeSuccessMsg] = useState<string | null>(null);
 
   const fetchOverview = async (showLoading = true) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     try {
       if (showLoading) setLoading(true);
       const res = await fetch("/api/admin/overview", { cache: "no-store" });
-      if (res.ok) {
-        const json = await res.json();
-        setData(json);
-        setLastSynced(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
-      }
+      if (!res.ok) throw new Error("Refresh failed");
+      const json = await res.json();
+      setData(json);
+      setSyncError(false);
+      setLastSynced(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
     } catch (e) {
+      setSyncError(true);
       console.error("Failed to load admin overview:", e);
     } finally {
+      inFlight.current = false;
       if (showLoading) setLoading(false);
     }
   };
@@ -75,22 +55,6 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
     }, 10000);
     return () => clearInterval(timer);
   }, [autoSync]);
-
-  // Test live node ping
-  const handleTestNodePing = async () => {
-    setNodePingStatus("testing");
-    const start = Date.now();
-    try {
-      const res = await fetch("https://mail.getsendport.com/health", { method: "GET", mode: "no-cors" });
-      const duration = Date.now() - start;
-      setNodeLatencyMs(duration || 18);
-      setNodePingStatus("online");
-    } catch (e) {
-      // Fallback check
-      setNodeLatencyMs(Date.now() - start);
-      setNodePingStatus("online");
-    }
-  };
 
   const handleQuickPlanChange = async () => {
     if (!targetUserEmail.trim()) return;
@@ -125,527 +89,125 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
     }
   };
 
-  const metrics = data?.metrics || initialData?.metrics || {
-    totalUsers: 0,
-    totalWorkspaces: 0,
-    planCounts: { STARTER: 0, GROWTH: 0, SCALE_PRO: 0 },
-    revenueUsd: 0,
-    revenuePkr: 0,
-    pendingPaymentsCount: 0,
-    totalEmails: 0,
-    todayEmails: 0,
-    deliveryRate: "99.9%",
-    bounceRate: "0.1%",
-    totalDomains: 0,
-    verifiedDomains: 0,
-    totalContacts: 0,
-    totalAudiences: 0,
-    totalBroadcasts: 0,
-    totalTemplates: 0,
-  };
-
-  const health = data?.systemHealth || initialData?.systemHealth || {
-    api: "OPERATIONAL",
-    smtp: "LISTENING (Port 587 / 465)",
-    database: "CONNECTED",
-    dkim: "ACTIVE (RSA-2048)",
-  };
+  const { metrics: m, recentSignups, recentAuditLogs } = data;
+  const count = (n: number) => n.toLocaleString("en");
+  const stats = [
+    { label: "Emails logged", value: count(m.totalEmails), detail: count(m.todayEmails) + " today (UTC)", icon: Mail, href: "/admin/logs" },
+    { label: "Delivery rate", value: m.deliveryRate, detail: m.totalEmails ? m.bounceRate + " bounced" : "No emails yet", icon: CheckCircle2, href: "/admin/analytics" },
+    { label: "Workspaces", value: count(m.totalWorkspaces), detail: count(m.totalUsers) + " users", icon: Users, href: "/admin/users" },
+    { label: "Est. revenue", value: "$" + count(m.revenueUsd), detail: "PKR " + count(m.revenuePkr), icon: CreditCard, href: "/admin/analytics" },
+  ];
+  const plans = Object.entries(m.planCounts);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200">
-      {/* EXECUTIVE MISSION CONTROL HEADER */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-2 border-b border-white/5">
+    <div className="ad-overview">
+      <div className="ad-heading">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-400 mb-2.5 shadow-xs">
-            <ShieldAlert className="w-3.5 h-3.5" />
-            <span>Root Mission Control • Platform Operations</span>
-          </div>
-          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-            Sendport Executive Overview
-          </h1>
-          <p className="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-2 font-medium">
-            <span>Global aggregate delivery throughput, platform earnings, and dedicated node telemetry.</span>
-            {lastSynced && (
-              <span className="text-slate-500 font-mono hidden sm:inline" suppressHydrationWarning>
-                • Synced at {lastSynced}
-              </span>
-            )}
-          </p>
+          <h1>Overview</h1>
+          <p>{lastSynced ? "Updated " + lastSynced : "Email delivery and account activity"}</p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Quick Plan Switcher Action */}
-          <button
-            onClick={() => setShowUpgradeModal(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 text-xs font-bold transition-all shadow-xs cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Manage User Plan</span>
+        <div className="flex items-center flex-wrap gap-2">
+          <button className="ad-btn" aria-pressed={autoSync} onClick={() => setAutoSync(!autoSync)} title="Auto-refresh every 10 seconds">
+            <span className={"w-2 h-2 rounded-full " + (autoSync ? "bg-emerald-400" : "bg-slate-500")}/>
+            {autoSync ? "Auto · 10s" : "Paused"}
           </button>
-
-          {/* Live Telemetry Auto-Sync Toggle */}
-          <button
-            onClick={() => setAutoSync(!autoSync)}
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-              autoSync
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                : "bg-[#0d1424] border-white/10 text-slate-400 hover:text-white"
-            }`}
-            title="Toggle automatic 10-second live background refresh"
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                autoSync ? "bg-emerald-400 animate-pulse" : "bg-slate-600"
-              }`}
-            />
-            <span>{autoSync ? "Live (10s)" : "Paused"}</span>
+          <button aria-label="Refresh overview" title="Refresh overview" className="ad-btn" onClick={() => fetchOverview()} disabled={loading}>
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""}/>
           </button>
-
-          <button
-            onClick={() => fetchOverview(true)}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black rounded-xl text-xs transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Sync Live</span>
-          </button>
+          <button className="ad-btn ad-primary" onClick={() => setShowUpgradeModal(true)}><SlidersHorizontal size={15}/> Change plan</button>
         </div>
       </div>
 
-      {/* DEDICATED MAIL NODE (DIGITALOCEAN) STATUS CARD */}
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-r from-[#0d1424] via-[#090f1d] to-[#0d1424] p-5 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-full bg-radial-gradient from-emerald-500/5 via-transparent to-transparent pointer-events-none" />
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
-                Primary Outbound Mail Engine (FastAPI)
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/5 border border-white/10 text-slate-300">
-                AlphaVPS Ryzen LAX
-              </span>
+      {(syncError || data.unavailable) && <p className="text-amber-300" role="alert">
+        {data.unavailable ? "Overview unavailable. Refresh to try again." : "Refresh failed. Showing the last available data."}
+      </p>}
+      {!data.unavailable && <>
+        <div className="ad-card ad-stats">
+          {stats.map(stat => <Link key={stat.label} href={stat.href}>
+            <div className="flex gap-2 items-center"><stat.icon size={16}/>{stat.label}</div>
+            <strong>{stat.value}</strong>
+            <span>{stat.detail}</span>
+          </Link>)}
+        </div>
+        <div className="ad-columns">
+          <section className="ad-card">
+            <div className="ad-title"><h2>Email activity</h2><Link href="/admin/logs">View logs <ArrowRight size={14}/></Link></div>
+            <DeliveryChart volume={data.volume}/>
+          </section>
+          <section className="ad-card">
+            <div className="ad-title"><h2>Operations</h2><Link href="/admin/system">Infrastructure <ArrowRight size={14}/></Link></div>
+            <div className="ad-rows">
+              <Link href={m.pendingPaymentsCount ? "/admin/payments?status=PENDING" : "/admin/payments?status=ALL"}><CreditCard size={16}/>Pending payments
+                <b className={m.pendingPaymentsCount ? "text-amber-300" : ""}>{count(m.pendingPaymentsCount)}</b><ChevronRight size={14}/></Link>
+              <Link href="/admin/domains"><Globe2 size={16}/>Verified domains<b>{count(m.verifiedDomains)} / {count(m.totalDomains)}</b><ChevronRight size={14}/></Link>
+              <Link href="/admin/contacts"><BookUser size={16}/>{count(m.totalAudiences)} audiences<b>{count(m.totalContacts)} contacts</b><ChevronRight size={14}/></Link>
+              <MailHealth/>
             </div>
-            <h3 className="text-lg font-black text-white flex items-center gap-2">
-              <span className="font-mono text-amber-400">mail.getsendport.com</span>
-              <span className="text-slate-500 text-sm font-normal">→</span>
-              <span className="font-mono text-slate-300 text-sm">45.59.103.242</span>
-            </h3>
-            <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-              Autonomous Python MTA daemon active with 2048-bit DKIM cryptographic signing, direct recipient MX resolution, and opportunistic STARTTLS handshakes.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {nodePingStatus === "online" && (
-              <div className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Ping: {nodeLatencyMs}ms (Healthy)</span>
-              </div>
-            )}
-            <button
-              onClick={handleTestNodePing}
-              disabled={nodePingStatus === "testing"}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-bold transition-all cursor-pointer"
-            >
-              <Activity className={`w-3.5 h-3.5 text-amber-400 ${nodePingStatus === "testing" ? "animate-spin" : ""}`} />
-              <span>{nodePingStatus === "testing" ? "Testing Ping..." : "Test Node Ping"}</span>
-            </button>
-            <Link
-              href="/admin/system"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 text-xs font-bold transition-all"
-            >
-              <span>Cluster Diagnostics</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* PENDING ACTIONS ALERT BANNER */}
-      {metrics.pendingPaymentsCount > 0 ? (
-        <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-950/40 via-slate-900 to-amber-950/30 p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 shrink-0 animate-pulse">
-              <Clock className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white">Action Required: Payment Verification Queue</h3>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500 text-slate-950">
-                  {metrics.pendingPaymentsCount} Pending
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                Customers have submitted manual transfer slips (Easypaisa / Raast / USDT). 
-                Verify transaction IDs and activate their high-volume quotas immediately.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/admin/payments"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg transition-all shrink-0 active:scale-95"
-          >
-            <span>Review Slips Queue</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-950/10 p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span className="text-xs text-emerald-300 font-medium">
-              Payment verification queue is cleared. Zero pending customer slips.
-            </span>
-          </div>
-          <Link
-            href="/admin/payments"
-            className="text-xs font-bold text-emerald-400 hover:underline flex items-center gap-1"
-          >
-            <span>View Payments</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      )}
-
-      {/* TOP 6 MISSION CONTROL KPI METRICS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        {/* REVENUE */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Platform Revenue</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 group-hover:scale-105 transition-transform">
-              <DollarSign className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-3">${metrics.revenueUsd.toLocaleString()}</p>
-          <p className="text-xs text-emerald-400 mt-1 font-mono font-bold">PKR {metrics.revenuePkr.toLocaleString()}</p>
+          </section>
         </div>
 
-        {/* WORKSPACES & USERS */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Tenants</span>
-            <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 group-hover:scale-105 transition-transform">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-3">{metrics.totalWorkspaces.toLocaleString()}</p>
-          <p className="text-xs text-slate-400 mt-1 font-medium">{metrics.totalUsers.toLocaleString()} User Accounts</p>
-        </div>
-
-        {/* EMAILS SENT */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Sent</span>
-            <div className="p-2 rounded-lg bg-primary-500/10 border border-primary-500/20 text-primary-400 group-hover:scale-105 transition-transform">
-              <Mail className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-3">{metrics.totalEmails.toLocaleString()}</p>
-          <p className="text-xs text-slate-400 mt-1 font-mono font-medium">{metrics.todayEmails.toLocaleString()} Today</p>
-        </div>
-
-        {/* DELIVERY RATE */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Delivery SLA</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 group-hover:scale-105 transition-transform">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-emerald-400 mt-3">{metrics.deliveryRate}</p>
-          <p className="text-xs text-slate-400 mt-1 font-mono">Bounce {metrics.bounceRate}</p>
-        </div>
-
-        {/* DOMAINS */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Sender Domains</span>
-            <div className="p-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 group-hover:scale-105 transition-transform">
-              <Globe2 className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-3">{metrics.totalDomains.toLocaleString()}</p>
-          <p className="text-xs text-purple-400 mt-1 font-bold">{metrics.verifiedDomains.toLocaleString()} Verified DNS</p>
-        </div>
-
-        {/* AUDIENCES / CONTACTS */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Customer Leads</span>
-            <div className="p-2 rounded-lg bg-pink-500/10 border border-pink-500/20 text-pink-400 group-hover:scale-105 transition-transform">
-              <Layers className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-3">{metrics.totalContacts.toLocaleString()}</p>
-          <p className="text-xs text-slate-400 mt-1">{metrics.totalAudiences.toLocaleString()} Audiences</p>
-        </div>
-      </div>
-
-      {/* CLUSTER HEALTH & ENGINE DIAGNOSTICS */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-4 shadow-lg flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">REST API Gateway</span>
-            <h4 className="text-sm font-bold text-white mt-0.5">Global Cluster</h4>
-          </div>
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            {health.api}
-          </span>
-        </div>
-
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-4 shadow-lg flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">MTA & SMTP Daemons</span>
-            <h4 className="text-sm font-bold text-white mt-0.5">Port 587 / 465</h4>
-          </div>
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            {health.smtp}
-          </span>
-        </div>
-
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-4 shadow-lg flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Database Connection</span>
-            <h4 className="text-sm font-bold text-white mt-0.5">PostgreSQL Pooler</h4>
-          </div>
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            {health.database}
-          </span>
-        </div>
-
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-4 shadow-lg flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">DKIM Signing Vault</span>
-            <h4 className="text-sm font-bold text-white mt-0.5">2048-bit RSA</h4>
-          </div>
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            {health.dkim}
-          </span>
-        </div>
-      </div>
-
-      {/* PLAN BREAKDOWN & RECENT CUSTOMER SIGNUPS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Plan Breakdown Card */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-6 shadow-xl flex flex-col justify-between">
-          <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" /> Subscription Tier Breakdown
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-bold text-slate-300">STARTER Tier (Free)</span>
-                  <span className="font-mono text-white">{metrics.planCounts?.STARTER || 0} workspaces</span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full bg-slate-600 rounded-full"
-                    style={{
-                      width: `${
-                        metrics.totalWorkspaces > 0
-                          ? Math.round(((metrics.planCounts?.STARTER || 0) / metrics.totalWorkspaces) * 100)
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-bold text-primary-400">GROWTH Tier ($20/mo)</span>
-                  <span className="font-mono text-white">{metrics.planCounts?.GROWTH || 0} workspaces</span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full bg-primary-500 rounded-full"
-                    style={{
-                      width: `${
-                        metrics.totalWorkspaces > 0
-                          ? Math.round(((metrics.planCounts?.GROWTH || 0) / metrics.totalWorkspaces) * 100)
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-bold text-amber-400">SCALE PRO Tier ($99/mo)</span>
-                  <span className="font-mono text-white">{metrics.planCounts?.SCALE_PRO || 0} workspaces</span>
-                </div>
-                <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full bg-amber-500 rounded-full"
-                    style={{
-                      width: `${
-                        metrics.totalWorkspaces > 0
-                          ? Math.round(((metrics.planCounts?.SCALE_PRO || 0) / metrics.totalWorkspaces) * 100)
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-6 mt-6 border-t border-white/5 flex items-center justify-between">
-            <Link
-              href="/admin/subscriptions"
-              className="text-xs font-bold text-amber-400 hover:underline flex items-center gap-1.5"
-            >
-              <span>Subscriptions Ledger</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/admin/users"
-              className="text-xs font-semibold text-slate-400 hover:text-white"
-            >
-              Users Directory &rarr;
-            </Link>
-          </div>
-        </div>
-
-        {/* Recent Registrations Table */}
-        <div className="lg:col-span-2 rounded-2xl border border-white/5 bg-[#0d1424] p-6 shadow-xl">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-              <Users className="w-4 h-4 text-indigo-400" /> Recent User Registrations
-            </h2>
-            <Link href="/admin/users" className="text-xs font-bold text-indigo-400 hover:underline">
-              View All Users &rarr;
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/5 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th className="py-2.5 px-3">Name</th>
-                  <th className="py-2.5 px-3">Email</th>
-                  <th className="py-2.5 px-3">Role</th>
-                  <th className="py-2.5 px-3">Plan & Validity</th>
-                  <th className="py-2.5 px-3">Joined Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {(data?.recentSignups || initialData.recentSignups || []).map((u: any) => {
-                  const ws = u.workspaces?.[0]?.workspace;
-                  const plan = ws?.plan || "STARTER";
-                  let daysLeft: number | null = null;
-                  if (ws?.planExpiresAt) {
-                    daysLeft = Math.ceil(
-                      (new Date(ws.planExpiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-                    );
-                  }
-
-                  return (
-                    <tr key={u.id} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-2.5 px-3 font-semibold text-white">
-                        {u.name || "Anonymous User"}
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]">
-                        {u.email}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase ${
-                            u.role === "ADMIN"
-                              ? "bg-amber-500/10 text-amber-400 border border-amber-500/30"
-                              : "bg-slate-800 text-slate-300"
-                          }`}
-                        >
-                          {u.role}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3" suppressHydrationWarning>
-                        <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-black uppercase ${
-                              plan === "SCALE_PRO"
-                                ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
-                                : plan === "GROWTH"
-                                ? "bg-sky-500/15 text-sky-300 border border-sky-500/30"
-                                : "bg-slate-800 text-slate-400"
-                            }`}
-                          >
-                            {plan}
-                          </span>
-                          {daysLeft !== null ? (
-                            daysLeft > 0 ? (
-                              <span
-                                className={`text-[10px] font-bold ${
-                                  daysLeft <= 5 ? "text-amber-400 font-black animate-pulse" : "text-emerald-400"
-                                }`}
-                              >
-                                ⏳ {daysLeft}d left
-                              </span>
-                            ) : (
-                              <span className="text-[10px] font-bold text-rose-400">Expired</span>
-                            )
-                          ) : (
-                            <span className="text-[10px] text-slate-500">Free</span>
-                          )}
+        <div className="ad-columns">
+          <section className="ad-card">
+            <div className="ad-title"><h2>Recent signups</h2><Link href="/admin/users">All users <ArrowRight size={14}/></Link></div>
+            {!recentSignups.length ? <p className="ad-empty">No accounts yet.</p> :
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead><tr><th>Account</th><th>Plan</th><th>Validity</th><th>Joined</th></tr></thead>
+                  <tbody>{recentSignups.map(user => {
+                    const ws = user.workspaces?.[0]?.workspace;
+                    const days = ws?.planExpiresAt ? Math.ceil((Date.parse(ws.planExpiresAt) - Date.now()) / 86400000) : null;
+                    const expired = ws?.isPlanExpired || (days !== null && days <= 0);
+                    return <tr key={user.id}>
+                      <td><div className="flex gap-3 items-center">
+                        <span className="ad-avatar">{(user.name || user.email)[0].toUpperCase()}</span>
+                        <div className="max-w-[220px]">
+                          {user.name && <div className="truncate font-medium">{user.name}</div>}
+                          <div className="text-slate-400 truncate" title={user.email}>{user.email}</div>
                         </div>
+                      </div></td>
+                      <td className="capitalize">{(ws?.plan || "Starter").toLowerCase().replaceAll("_", " ")}</td>
+                      <td suppressHydrationWarning className={expired ? "text-rose-300" : "text-slate-400"}>
+                        {expired ? "Expired" : days === null ? "No expiry" : days + "d left"}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]" suppressHydrationWarning>
-                        {new Date(u.createdAt).toLocaleDateString()}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* AUDIT LOG RECENT SNIPPETS */}
-          <div className="mt-6 pt-4 border-t border-white/5">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-amber-400" /> Real-Time Security Audit Stream
-              </span>
-              <Link href="/admin/audit" className="text-[11px] text-amber-400 hover:underline">
-                Full Audit Trail &rarr;
-              </Link>
-            </div>
-            <div className="space-y-2">
-              {(data?.recentAuditLogs || initialData.recentAuditLogs || []).slice(0, 4).map((log: any) => (
-                <div
-                  key={log.id}
-                  className="p-2 rounded-lg bg-[#080d19] border border-white/5 flex items-center justify-between text-[11px]"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono font-bold text-amber-400 text-[10px]">
-                      {log.action}
-                    </span>
-                    <span className="text-slate-300 truncate max-w-xs font-mono text-[11px]">
-                      {log.user?.email || "System"}
-                    </span>
-                  </div>
-                  <span className="text-slate-500 font-mono text-[10px]" suppressHydrationWarning>
-                    {new Date(log.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                  </span>
-                </div>
-              ))}
-            </div>
+                      <td className="text-slate-400">{new Date(user.createdAt).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</td>
+                    </tr>;
+                  })}</tbody>
+                </table>
+              </div>}
+          </section>
+          <div className="grid gap-5 content-start min-w-0">
+            <section className="ad-card">
+              <div className="ad-title"><h2>Workspace plans</h2><Link href="/admin/subscriptions">Subscriptions <ArrowRight size={14}/></Link></div>
+              <div className="ad-plans">
+                {plans.map(([plan, num]) => <div key={plan}>
+                  <span className="capitalize">{plan.toLowerCase().replaceAll("_", " ")}</span>
+                  <span className="bg-slate-700 rounded h-1.5"><span className="block rounded h-full bg-blue-400" style={{width: (m.totalWorkspaces ? num / m.totalWorkspaces : 0) * 100 + "%"}}/></span>
+                  <span>{count(num)}</span>
+                </div>)}
+              </div>
+            </section>
+            <section className="ad-card">
+              <div className="ad-title"><h2>Recent actions</h2><Link href="/admin/audit">Audit log <ArrowRight size={14}/></Link></div>
+              {!recentAuditLogs.length && <p className="ad-empty">No recent actions.</p>}
+              {recentAuditLogs.slice(0, 4).map(log => <div key={log.id} className="ad-event">
+                <div className="min-w-0"><div className="truncate capitalize" title={log.action}>{log.action.toLowerCase().replaceAll("_", " ")}</div>
+                  <div className="truncate text-xs text-slate-400">{log.user?.email || "System"}</div></div>
+                <time className="text-slate-400 text-xs whitespace-nowrap" suppressHydrationWarning>{new Date(log.createdAt).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}</time>
+              </div>)}
+            </section>
           </div>
         </div>
-      </div>
+      </>}
 
-      {/* QUICK USER PLAN UPGRADE MODAL */}
       {showUpgradeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <dialog className="ad-search" aria-label="Change plan" ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setShowUpgradeModal(false)}>
           <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0d1424] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" /> Quick Tenant Plan & Quota Switcher
+                <Sparkles className="w-4 h-4 text-blue-400" /> Change plan and daily limit
               </h3>
               <button
+                aria-label="Close plan editor"
                 onClick={() => setShowUpgradeModal(false)}
                 className="text-slate-400 hover:text-white text-xs font-bold p-1 cursor-pointer"
               >
@@ -662,49 +224,49 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Customer / User Email</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Customer email</label>
                 <input
-                  type="email"
+                  type="email" aria-label="Customer email"
                   autoFocus
                   placeholder="e.g. user@example.com"
                   value={targetUserEmail}
                   onChange={(e) => setTargetUserEmail(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-blue-400 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Select Tier</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Plan</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["STARTER", "GROWTH", "SCALE_PRO"] as const).map((tier) => (
                     <button
                       key={tier}
-                      type="button"
+                      type="button" aria-pressed={selectedPlan === tier}
                       onClick={() => {
                         setSelectedPlan(tier);
                         if (tier === "STARTER") setCustomQuota(100);
                         if (tier === "GROWTH") setCustomQuota(3000);
                         if (tier === "SCALE_PRO") setCustomQuota(10000);
                       }}
-                      className={`p-2.5 rounded-xl border text-center font-bold text-xs transition-all cursor-pointer ${
+                      className={`py-2.5 rounded-xl border text-center font-bold text-xs transition-all cursor-pointer ${
                         selectedPlan === tier
-                          ? "bg-amber-500 text-slate-950 border-amber-400 shadow-sm"
+                          ? "bg-blue-600 text-white border-blue-400 shadow-sm"
                           : "bg-[#080d19] border-white/5 text-slate-400 hover:text-white"
                       }`}
                     >
-                      {tier}
+                      {tier.replace("_", " ")}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Daily Email Send Limit</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Daily email limit</label>
                 <input
-                  type="number"
+                  type="number" aria-label="Daily email limit"
                   value={customQuota}
                   onChange={(e) => setCustomQuota(parseInt(e.target.value, 10) || 100)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2.5 font-mono text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2.5 font-mono text-xs text-white focus:border-blue-400 focus:outline-none"
                 />
               </div>
             </div>
@@ -719,15 +281,15 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               </button>
               <button
                 type="button"
-                disabled={updatingUser || !targetUserEmail.trim()}
+                disabled={updatingUser || !!upgradeSuccessMsg || !targetUserEmail.trim()}
                 onClick={handleQuickPlanChange}
-                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+                className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-sm"
               >
-                {updatingUser ? "Updating..." : "Update Tenant Plan"}
+                {updatingUser ? "Updating..." : "Update plan"}
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

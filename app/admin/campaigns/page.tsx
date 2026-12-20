@@ -14,11 +14,7 @@ import {
   Flame,
   Radio,
   Layers,
-  ArrowUpRight,
   Filter,
-  BarChart2,
-  ChevronRight,
-  ShieldCheck,
   Building,
   Mail,
   Zap,
@@ -241,21 +237,8 @@ export default function AdminCampaignsPage() {
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/5 pb-6">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Live Bulk Telemetry
-            </span>
-            <span className="text-xs text-zinc-500">•</span>
-            <span className="text-xs text-zinc-400 font-mono">Autonomous MTA Queue</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-            <Send className="w-7 h-7 text-emerald-400" />
-            Global Campaigns & Blasts
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Real-time monitoring of all customer broadcasts, queued batches, sent deliveries, and remaining recipients.
-          </p>
+          <h1>Campaigns</h1>
+          <p>Track queued messages, deliveries and remaining recipients.</p>
         </div>
 
         {/* Action Controls */}
@@ -265,7 +248,7 @@ export default function AdminCampaignsPage() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
               autoRefresh
                 ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
-                : "bg-zinc-900/60 text-zinc-400 border-white/10 hover:text-white"
+                : "ad-surface text-zinc-400 border-white/10 hover:text-white"
             }`}
           >
             <Radio className={`w-3.5 h-3.5 ${autoRefresh ? "animate-pulse text-emerald-400" : ""}`} />
@@ -275,7 +258,7 @@ export default function AdminCampaignsPage() {
           <button
             onClick={() => fetchCampaignsData(true)}
             disabled={refreshing}
-            className="flex items-center gap-2 px-4 py-2 bg-zinc-900/80 hover:bg-zinc-800 text-white rounded-lg border border-white/10 text-xs font-medium shadow-sm transition-all active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 ad-surface hover:bg-zinc-800 text-white rounded-lg border border-white/10 text-xs font-medium shadow-sm transition-all active:scale-95 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-emerald-400" : ""}`} />
             Refresh Feed
@@ -286,7 +269,7 @@ export default function AdminCampaignsPage() {
       {/* Top 4 Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Campaigns */}
-        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-zinc-900/40 p-5 backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-xl border border-white/10 ad-surface p-5 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Total Campaigns</p>
             <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400">
@@ -303,7 +286,7 @@ export default function AdminCampaignsPage() {
         </div>
 
         {/* Total Emails Sent */}
-        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-zinc-900/40 p-5 backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-xl border border-white/10 ad-surface p-5 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Emails Delivered</p>
             <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
@@ -320,7 +303,7 @@ export default function AdminCampaignsPage() {
         </div>
 
         {/* In-Flight Remaining */}
-        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-zinc-900/40 p-5 backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-xl border border-white/10 ad-surface p-5 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Remaining / Queue</p>
             <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
@@ -344,7 +327,7 @@ export default function AdminCampaignsPage() {
         </div>
 
         {/* Failed / Dropped */}
-        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-zinc-900/40 p-5 backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-xl border border-white/10 ad-surface p-5 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Failed / Dropouts</p>
             <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400">
@@ -465,7 +448,7 @@ export default function AdminCampaignsPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-zinc-900/50 p-3 rounded-xl border border-white/10 backdrop-blur-sm">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 ad-surface p-3 rounded-xl border border-white/10 backdrop-blur-sm">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
@@ -505,7 +488,7 @@ export default function AdminCampaignsPage() {
 
       {/* Campaigns Telemetry Table */}
       <div className="rounded-xl border border-white/10 bg-zinc-900/30 overflow-hidden backdrop-blur-md">
-        <div className="p-4 border-b border-white/5 flex items-center justify-between bg-zinc-900/50">
+        <div className="p-4 border-b border-white/5 flex items-center justify-between ad-surface">
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-emerald-400" />
             <h2 className="text-sm font-bold text-white uppercase tracking-wider">
@@ -534,7 +517,7 @@ export default function AdminCampaignsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="bg-zinc-950/60 text-zinc-400 border-b border-white/5 uppercase font-mono tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-3 font-semibold">Campaign & Sender</th>

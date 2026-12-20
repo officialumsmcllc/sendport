@@ -8,14 +8,7 @@ import {
   CheckCircle2,
   Copy,
   RefreshCw,
-  Percent,
-  Calendar,
-  Layers,
-  Users,
   AlertCircle,
-  ToggleLeft,
-  ToggleRight,
-  Sparkles
 } from "lucide-react";
 
 export default function AdminCouponsPage() {
@@ -118,33 +111,21 @@ export default function AdminCouponsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-wider">
-              Marketing & Incentive Campaigns
-            </span>
-            <span className="text-xs text-slate-500">•</span>
-            <span className="text-xs text-slate-400 font-mono">Dynamic Discount Rules</span>
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5 mt-1.5">
-            <Tag className="w-6 h-6 text-amber-400" />
-            Promo Codes & Discounts Engine
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Create promotional codes for subscription checkout discounts, flash sales, and partner incentives.
-          </p>
+          <h1>Coupons</h1>
+          <p>Create and manage promotional codes.</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchCoupons}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1424] px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 px-4 py-2 text-xs font-black text-slate-950 transition-all shadow-md shadow-amber-500/20 active:scale-95"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 px-4 py-2 text-xs font-black text-slate-950 transition-all shadow-md shadow-blue-500/20 active:scale-95"
           >
             <Plus className="w-4 h-4" />
             New Promo Code
@@ -153,8 +134,8 @@ export default function AdminCouponsPage() {
       </div>
 
       {/* Coupons Table */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] shadow-2xl overflow-hidden">
-        <div className="p-4 border-b border-white/5 bg-[#080d19] flex items-center justify-between">
+      <div className="rounded-2xl border border-white/5 ad-surface shadow-2xl overflow-hidden">
+        <div className="p-4 border-b border-white/5 ad-inset flex items-center justify-between">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Active Discount Codes ({loading ? "Loading..." : coupons.length})
           </h2>
@@ -162,8 +143,8 @@ export default function AdminCouponsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-white/5 bg-[#080d19] text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <tr>
                 <th className="px-4 py-3">Promo Code</th>
                 <th className="px-4 py-3">Discount</th>
@@ -187,7 +168,7 @@ export default function AdminCouponsPage() {
                   <tr key={cp.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-black text-amber-400 bg-[#080d19] px-2.5 py-1 rounded-lg border border-white/10 text-xs">
+                        <span className="font-mono font-black text-amber-400 ad-inset px-2.5 py-1 rounded-lg border border-white/10 text-xs">
                           {cp.code}
                         </span>
                         <button
@@ -260,7 +241,7 @@ export default function AdminCouponsPage() {
       {/* Modal for Creating New Coupon */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0d1424] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 ad-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Tag className="w-4 h-4 text-amber-400" />
@@ -290,7 +271,7 @@ export default function AdminCouponsPage() {
                   placeholder="e.g. FLASH50"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white font-mono font-bold uppercase focus:border-amber-400 focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white font-mono font-bold uppercase focus:border-blue-400 focus:outline-none transition-colors"
                 />
               </div>
 
@@ -304,7 +285,7 @@ export default function AdminCouponsPage() {
                     max="100"
                     value={discountPercent}
                     onChange={(e) => setDiscountPercent(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white font-mono focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white font-mono focus:border-blue-400 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -315,7 +296,7 @@ export default function AdminCouponsPage() {
                     min="1"
                     value={maxUses}
                     onChange={(e) => setMaxUses(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white font-mono focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white font-mono focus:border-blue-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -325,7 +306,7 @@ export default function AdminCouponsPage() {
                 <select
                   value={planRestriction}
                   onChange={(e) => setPlanRestriction(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white focus:border-amber-400 focus:outline-none font-semibold transition-colors"
+                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white focus:border-blue-400 focus:outline-none font-semibold transition-colors"
                 >
                   <option value="ALL">All Subscription Plans</option>
                   <option value="GROWTH">Growth Tier Only</option>
@@ -339,7 +320,7 @@ export default function AdminCouponsPage() {
                   type="date"
                   value={expiresAt}
                   onChange={(e) => setExpiresAt(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white font-mono focus:border-amber-400 focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white font-mono focus:border-blue-400 focus:outline-none transition-colors"
                 />
               </div>
 
@@ -354,7 +335,7 @@ export default function AdminCouponsPage() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black transition-all shadow-md shadow-amber-500/20 active:scale-95 disabled:opacity-50"
+                  className="w-1/2 py-2.5 rounded-xl ad-action font-black transition-all shadow-md shadow-blue-500/20 active:scale-95 disabled:opacity-50"
                 >
                   {creating ? "Creating..." : "Save Coupon"}
                 </button>

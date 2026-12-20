@@ -19,6 +19,8 @@ export interface AdminInitialData {
     totalBroadcasts: number;
     totalTemplates: number;
   };
+  volume: { day: string; total: number; delivered: number }[];
+  unavailable?: boolean;
   recentSignups: any[];
   recentAuditLogs: any[];
   recentTemplates: any[];
@@ -40,8 +42,8 @@ export const defaultAdminData: AdminInitialData = {
     pendingPaymentsCount: 0,
     totalEmails: 0,
     todayEmails: 0,
-    deliveryRate: "99.9%",
-    bounceRate: "0.1%",
+    deliveryRate: "—",
+    bounceRate: "—",
     totalDomains: 0,
     verifiedDomains: 0,
     totalContacts: 0,
@@ -49,14 +51,16 @@ export const defaultAdminData: AdminInitialData = {
     totalBroadcasts: 0,
     totalTemplates: 0,
   },
+  volume: [],
+  unavailable: true,
   recentSignups: [],
   recentAuditLogs: [],
   recentTemplates: [],
   systemHealth: {
-    api: "OPERATIONAL",
-    smtp: "LISTENING (Port 587 / 465)",
-    database: "CONNECTED",
-    dkim: "ACTIVE (RSA-2048)",
+    api: "UNKNOWN",
+    smtp: "UNKNOWN",
+    database: "UNKNOWN",
+    dkim: "UNKNOWN",
   },
 };
 
@@ -69,6 +73,8 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
     const startOfToday = new Date();
     startOfToday.setUTCHours(0, 0, 0, 0);
 
+    const weekStart = new Date(startOfToday.getTime() - 6 * 86400000);
+
     // Batch 1: User, workspace, and transaction metrics (max 5 queries)
     const [
       totalUsers,
@@ -77,19 +83,19 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
       approvedTransactions,
       pendingPaymentsCount,
     ] = await Promise.all([
-      prisma.user.count().catch(() => 0),
-      prisma.workspace.count().catch(() => 0),
+      prisma.user.count(),
+      prisma.workspace.count(),
       prisma.workspace.groupBy({
         by: ["plan"],
         _count: { id: true },
-      }).catch(() => []),
+      }),
       prisma.paymentTransaction.findMany({
         where: { status: "APPROVED" },
         select: { amount: true, currency: true },
-      }).catch(() => []),
+      }),
       prisma.paymentTransaction.count({
         where: { status: "PENDING" },
-      }).catch(() => 0),
+      }),
     ]);
 
     // Batch 2: Email and domain metrics (max 6 queries)
@@ -97,16 +103,23 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
       totalEmails,
       deliveredEmails,
       bouncedEmails,
-      todayEmails,
+      dailyCounts,
       totalDomains,
       verifiedDomains,
     ] = await Promise.all([
-      prisma.emailLog.count().catch(() => 0),
-      prisma.emailLog.count({ where: { status: "DELIVERED" } }).catch(() => 0),
-      prisma.emailLog.count({ where: { status: "BOUNCED" } }).catch(() => 0),
-      prisma.emailLog.count({ where: { createdAt: { gte: startOfToday } } }).catch(() => 0),
-      prisma.domain.count().catch(() => 0),
-      prisma.domain.count({ where: { status: "VERIFIED" } }).catch(() => 0),
+      prisma.emailLog.count(),
+      prisma.emailLog.count({ where: { status: { in: ["DELIVERED", "OPENED", "CLICKED"] } } }),
+      prisma.emailLog.count({ where: { status: "BOUNCED" } }),
+      prisma.$queryRaw<{ day: string; total: number; delivered: number }[]>`
+        SELECT to_char("createdAt", 'YYYY-MM-DD') AS day,
+               count(*)::int AS total,
+               (count(*) FILTER (WHERE status IN ('DELIVERED', 'OPENED', 'CLICKED')))::int AS delivered
+        FROM "EmailLog"
+        WHERE "createdAt" >= ${weekStart}
+        GROUP BY 1
+      `,
+      prisma.domain.count(),
+      prisma.domain.count({ where: { status: "VERIFIED" } }),
     ]);
 
     // Batch 3: Audience, templates, broadcasts & recent logs (max 7 queries)
@@ -119,10 +132,10 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
       recentAuditLogs,
       recentTemplates,
     ] = await Promise.all([
-      prisma.contact.count().catch(() => 0),
-      prisma.audience.count().catch(() => 0),
-      prisma.broadcastBlast.count().catch(() => 0),
-      prisma.emailTemplate.count().catch(() => 0),
+      prisma.contact.count(),
+      prisma.audience.count(),
+      prisma.broadcastBlast.count(),
+      prisma.emailTemplate.count(),
       prisma.user.findMany({
         take: 6,
         orderBy: { createdAt: "desc" },
@@ -145,7 +158,7 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
             },
           },
         },
-      }).catch(() => []),
+      }),
       prisma.auditLog.findMany({
         take: 8,
         orderBy: { createdAt: "desc" },
@@ -154,7 +167,7 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
             select: { email: true, name: true },
           },
         },
-      }).catch(() => []),
+      }),
       prisma.emailTemplate.findMany({
         take: 5,
         orderBy: { createdAt: "desc" },
@@ -170,7 +183,7 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
             },
           },
         },
-      }).catch(() => []),
+      }),
     ]);
 
     // Calculate revenue safely
@@ -191,10 +204,14 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
       planCounts[group.plan] = group._count?.id ?? 0;
     }
 
-    const deliveryRate = totalEmails > 0 ? ((deliveredEmails / totalEmails) * 100).toFixed(1) : "99.9";
-    const bounceRate = totalEmails > 0 ? ((bouncedEmails / totalEmails) * 100).toFixed(1) : "0.1";
+    const volume = Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(weekStart.getTime() + i * 86400000).toISOString().slice(0, 10);
+      return dailyCounts.find(row => row.day === day) ?? { day, total: 0, delivered: 0 };
+    });
+    const rate = (count: number) => totalEmails ? ((count / totalEmails) * 100).toFixed(1) + "%" : "—";
 
     return {
+      volume,
       metrics: {
         totalUsers,
         totalWorkspaces,
@@ -203,9 +220,9 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
         revenuePkr: Math.round(totalPkrRevenue),
         pendingPaymentsCount,
         totalEmails,
-        todayEmails,
-        deliveryRate: `${deliveryRate}%`,
-        bounceRate: `${bounceRate}%`,
+        todayEmails: volume[6].total,
+        deliveryRate: rate(deliveredEmails),
+        bounceRate: rate(bouncedEmails),
         totalDomains,
         verifiedDomains,
         totalContacts,
@@ -218,9 +235,9 @@ export async function getAdminOverviewData(): Promise<AdminInitialData> {
       recentTemplates,
       systemHealth: {
         api: "OPERATIONAL",
-        smtp: "LISTENING (Port 587 / 465)",
+        smtp: "UNKNOWN",
         database: "CONNECTED",
-        dkim: "ACTIVE (RSA-2048)",
+        dkim: "UNKNOWN",
       },
     };
   } catch (err) {

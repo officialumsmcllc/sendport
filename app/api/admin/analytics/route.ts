@@ -44,10 +44,10 @@ export async function GET() {
       where: { status: "FAILED" },
     });
 
-    const deliveryRate = totalEmails > 0 ? ((deliveredEmails / totalEmails) * 100).toFixed(1) : "99.8";
+    const deliveryRate = totalEmails > 0 ? ((deliveredEmails / totalEmails) * 100).toFixed(1) : null;
     const openRate = deliveredEmails > 0 ? ((openedEmails / deliveredEmails) * 100).toFixed(1) : "0.0";
     const clickRate = openedEmails > 0 ? ((clickedEmails / openedEmails) * 100).toFixed(1) : "0.0";
-    const bounceRate = totalEmails > 0 ? ((bouncedEmails / totalEmails) * 100).toFixed(2) : "0.15";
+    const bounceRate = totalEmails > 0 ? ((bouncedEmails / totalEmails) * 100).toFixed(2) : null;
 
     // 4. Domains Overview
     const totalDomains = await prisma.domain.count();
