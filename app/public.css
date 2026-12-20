@@ -36,23 +36,16 @@
 .sp-lead h1 { font-size:clamp(48px,6.1vw,84px); line-height:1.035; letter-spacing:-.054em; font-weight:670 }
 .sp-lead p { font-size:clamp(17px,1.45vw,20px); line-height:1.62; max-width:505px; color:#b0bfd7; margin:25px 0 32px; letter-spacing:-.014em }
 .sp-flight { width:119%; max-width:none; mask-image:linear-gradient(90deg,transparent,#000 19%,#000 92%,transparent); margin-left:-9%; pointer-events:none }
-.sp-plane { animation:sp-arrival .8s cubic-bezier(.2,.75,.3,1) }
-.sp-sky { position:relative }
+.sp-sky { position:relative; contain:layout style }
 .sp-motion { position:absolute; right:0; bottom:6%; display:grid; place-items:center; width:38px; height:38px; background:#0a152b; border:1px solid #354b71; color:#b6d3ff; border-radius:50% }
 .sp-motion:hover { background:#1a3873; color:white }
-.sp-jet { transform-origin:360px 244px; animation:sp-glide 6s ease-in-out infinite }
-.sp-pulse { stroke-dasharray:6 114; animation:sp-travel 3s cubic-bezier(.4,0,.65,1) infinite }
-.sp-second { animation-delay:-1.6s; stroke-dasharray:3 117 }
-.sp-star { animation:sp-twinkle 4s ease-in-out infinite }
+.sp-jet { will-change:transform; transform-origin:360px 244px; animation:sp-glide 6s ease-in-out infinite }
 .sp-sky[data-paused=true] svg * { animation-play-state:paused }
 @keyframes sp-glide {
   0%,100% { transform:translate(-3px,5px) rotate(.7deg) }
   48% { transform:translate(7px,-9px) rotate(-1deg) }
 }
-@keyframes sp-travel { from { stroke-dashoffset:8 } to { stroke-dashoffset:-112 } }
-@keyframes sp-twinkle { 0%,100% { opacity:.3 } 50% { opacity:1 } }
-@media(prefers-reduced-motion:reduce){ .sp-motion,.sp-pulse { display:none } }
-@keyframes sp-arrival { from { transform:translate(-36px,22px); opacity:0 } }
+@media(prefers-reduced-motion:reduce){ .sp-motion { display:none } }
 .sp-buttons { gap:14px; flex-wrap:wrap }
 .sp-public .sp-button { display:inline-flex; justify-content:center; align-items:center; gap:10px; min-height:48px; background:#101827; color:#f3f7ff; border:1px solid #32405a; border-radius:10px; padding:12px 21px; font-weight:600; font-size:15px; white-space:nowrap }
 .sp-public .sp-button:hover { background:#18243c; border-color:#578deb }

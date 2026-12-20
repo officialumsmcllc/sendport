@@ -33,8 +33,8 @@ export default function HomePage() {
             <h1>Email delivery <br/>for developers.</h1>
             <p>Send transactional emails and campaigns via API or SMTP. Track deliveries, opens and bounces in one place.</p>
             <div className="sp-buttons">
-              <Link className="sp-button sp-primary" href="/signup">Start for free <ArrowRight size={18}/></Link>
-              <Link className="sp-button" href="/docs"><BookOpen size={17}/>Read the docs</Link>
+              <Link prefetch={false} className="sp-button sp-primary" href="/signup">Start for free <ArrowRight size={18}/></Link>
+              <Link prefetch={false} className="sp-button" href="/docs"><BookOpen size={17}/>Read the docs</Link>
             </div>
             <div className="sp-benefits"><span><Check/>100 free emails a day</span><span><Check/>1 verified domain</span></div>
           </div>
@@ -50,22 +50,22 @@ export default function HomePage() {
         </div>
       </div>
       <section className="sp-wrap sp-block" id="pricing">
-        <div className="sp-row"><h2>Start with 100 emails a day.</h2><Link href="/pricing">Compare plans <ArrowUpRight size={16}/></Link></div>
+        <div className="sp-row"><h2>Start with 100 emails a day.</h2><Link prefetch={false} href="/pricing">Compare plans <ArrowUpRight size={16}/></Link></div>
         <div className="sp-plans">
           {siteConfig.pricingTiers.map((plan,i)=><div key={plan.id}>
             <h3>{plan.name}</h3>
             <p><strong>{formatPrice(plan.price.USD,currency)}</strong>{i>0 && " / month"}</p>
             <p>{plan.dailyLimit}</p>
             <p>{["One sending domain","Up to five domains","Unlimited domains"][i]}</p>
-            <Link className={"sp-button "+(i===1?"sp-primary":"")} href={i?"/signup?plan="+plan.id.toLowerCase():"/signup"}>{i?"Choose "+plan.name:"Start for free"}</Link>
+            <Link prefetch={false} className={"sp-button "+(i===1?"sp-primary":"")} href={i?"/signup?plan="+plan.id.toLowerCase():"/signup"}>{i?"Choose "+plan.name:"Start for free"}</Link>
           </div>)}
         </div>
       </section>
       <section className="sp-wrap sp-block sp-questions">
-        <div><h2>Common questions</h2><Link href="/contact">Contact support <ArrowUpRight size={16}/></Link></div>
+        <div><h2>Common questions</h2><Link prefetch={false} href="/contact">Contact support <ArrowUpRight size={16}/></Link></div>
         <div>{HOMEPAGE_FAQS.map(({q,a})=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div>
       </section>
-      <section className="sp-wrap sp-bottom"><h2>Send your first email.</h2><Link className="sp-button sp-primary" href="/signup">Create an account <ArrowRight size={18}/></Link></section>
+      <section className="sp-wrap sp-bottom"><h2>Send your first email.</h2><Link prefetch={false} className="sp-button sp-primary" href="/signup">Create an account <ArrowRight size={18}/></Link></section>
     </main>
     <Footer/>
   </div>;
