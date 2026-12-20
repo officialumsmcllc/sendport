@@ -8,10 +8,10 @@ import { Footer } from "@/components/layout/Footer";
 
 export default function TermsPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-terms flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div>
             <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Legal Terms</span>

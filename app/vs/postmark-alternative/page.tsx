@@ -31,7 +31,7 @@ export default function PostmarkAlternativePage() {
     },
     {
       q: "How does Sendport deliverability compare with Postmark?",
-      a: "Sendport automatically generates and signs 2048-bit RSA DKIM keys, verifies SPF and DMARC alignment, and guides your sending through our automated 30-day warmup engine with sub-10ms API dispatch times.",
+      a: "Sendport automatically generates and signs 2048-bit RSA DKIM keys, verifies SPF and DMARC alignment, and guides your sending through our automated 30-day warmup engine with REST API delivery times.",
     },
     {
       q: "Can I use Sendport with WordPress and SMTP plugins?",
@@ -39,70 +39,11 @@ export default function PostmarkAlternativePage() {
     },
   ];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        name: "Sendport Email API (Postmark Alternative)",
-        description: "Modern developer-friendly email infrastructure supporting transactional and marketing emails with 90,000 sends/mo for $20.",
-        brand: { "@type": "Brand", name: "Sendport" },
-        offers: [
-          {
-            "@type": "Offer",
-            name: "Growth Plan",
-            price: "20",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://getsendport.com",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Alternatives",
-            item: "https://getsendport.com/vs/postmark-alternative",
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "Postmark Alternative",
-            item: "https://getsendport.com/vs/postmark-alternative",
-          },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.a,
-          },
-        })),
-      },
-    ],
-  };
-
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="sp-public sp-inner sp-vs-postmark-alternative flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="text-center space-y-4 max-w-3xl mx-auto">
             <span className="px-3.5 py-1 rounded-full border border-primary-500/30 bg-primary-500/10 text-xs font-bold text-primary-400 uppercase tracking-wider">

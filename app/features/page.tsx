@@ -27,13 +27,13 @@ export default function FeaturesPage() {
 
   const pillars = [
     {
-      title: "Sub-10ms API Dispatch",
+      title: "REST API delivery",
       badge: "Performance",
-      description: "Distributed edge email nodes worldwide. Push transactional emails with REST API in single-digit milliseconds.",
+      description: "Send a JSON request from your server and use the message ID to look up delivery events.",
       icon: Zap,
       color: "from-amber-500 to-orange-500",
       code: `// Fast REST API Dispatch (Node.js / Next.js)
-const res = await fetch('https://api.getsendport.com/v1/emails/send', {
+const res = await fetch('https://getsendport.com/api/v1/emails/send', {
   method: 'POST',
   headers: {
     'Authorization': 'Bearer sk_live_your_api_key_here',
@@ -54,7 +54,7 @@ const res = await fetch('https://api.getsendport.com/v1/emails/send', {
       icon: ShieldCheck,
       color: "from-emerald-500 to-teal-500",
       code: `// Instant Domain DNS Check
-curl -X POST https://api.getsendport.com/v1/domains/verify \\
+curl -X POST https://getsendport.com/api/v1/domains/verify \\
   -H "Authorization: Bearer sp_live_..." \\
   -d '{"domain": "yourdomain.com"}'
 
@@ -102,10 +102,10 @@ await sendport.contacts.create({
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-features flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1">
+      <main id="sp-main" className="flex-1">
         {/* Header Hero */}
         <section className="relative overflow-hidden pt-20 pb-16 md:pt-28 md:pb-20 border-b border-slate-800/60">
           <div className="absolute inset-0 -z-10 flex items-center justify-center pointer-events-none">
@@ -117,14 +117,14 @@ await sendport.contacts.create({
               <Sparkles className="w-3.5 h-3.5 text-primary-400" /> Complete Feature Suite
             </div>
             <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl max-w-3xl mx-auto">
-              Everything modern developers need to send email
+              One workspace for sending email
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
-              Engineered from the ground up for blistering delivery speed, rock-solid inbox placement, and an unmatched developer experience.
+              Connect your app, verify your domain and follow delivery events. Manage campaigns and transactional email side by side.
             </p>
             <div className="mt-8 flex justify-center gap-4">
               <Link
-                href="/dashboard"
+                href="/signup"
                 className="rounded-xl bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-black hover:bg-slate-200 transition-all shadow-md"
               >
                 Start building for free

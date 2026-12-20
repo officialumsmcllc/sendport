@@ -463,7 +463,7 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-auth sp-signup flex min-h-screen flex-col">
       <div className="p-6 flex items-center justify-between max-w-7xl mx-auto w-full">
         <Link href="/" className="inline-block">
           <SendportLogo size={32} dark={true} />
@@ -476,11 +476,11 @@ export default function SignupPage() {
         </Link>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <Suspense fallback={<div className="text-xs text-slate-400">Loading signup form...</div>}>
           <SignupForm />
         </Suspense>
-      </div>
+      </main>
     </div>
   );
 }

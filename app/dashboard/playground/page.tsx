@@ -238,7 +238,7 @@ export default function PlaygroundPage() {
     const key = getEffectiveApiKey() || "sk_live_your_api_key_here";
     return `// Native fetch (Node.js 18+ / Zero dependencies)
 async function main() {
-  const res = await fetch("https://api.getsendport.com/v1/emails/send", {
+  const res = await fetch("https://getsendport.com/api/v1/emails/send", {
     method: "POST",
     headers: {
       "Authorization": "Bearer ${key}",

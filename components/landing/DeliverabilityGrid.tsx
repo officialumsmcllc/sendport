@@ -25,7 +25,7 @@ export function DeliverabilityGrid() {
       icon: Inbox,
       title: "Faster time to inbox",
       description:
-        "Send emails from the region closest to your users. Sub-10ms API dispatch time with North American, European, and Asian routing.",
+        "Use the REST API to submit messages and check delivery events in the dashboard.",
     },
     {
       icon: ShieldCheck,

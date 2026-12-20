@@ -9,10 +9,10 @@ import { ShieldCheck, RefreshCcw, CheckCircle2, Mail, Clock, HelpCircle } from "
 
 export default function RefundPolicyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-refund flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">

@@ -51,7 +51,7 @@ export const WelcomeEmail = ({ username = 'Steve' }) => {
                 Welcome to Acme, {username}!
               </Heading>
               <Text className="text-slate-400 text-[14px] leading-[24px]">
-                We are thrilled to have you onboard. Sendport empowers your team to send high-volume transactional emails with sub-10ms latency.
+                We are thrilled to have you onboard. Sendport empowers your team to send high-volume transactional emails using the REST API.
               </Text>
               <Section className="text-center mt-[28px] mb-[28px]">
                 <Button
@@ -239,7 +239,7 @@ export const WeeklyDigest = ({ week = 'Week 40' }) => (
                   </div>
                   <h3 className="text-xl font-bold">Welcome to Acme, Steve!</h3>
                   <p className={`text-xs leading-relaxed ${themeMode === "dark" ? "text-slate-400" : "text-slate-600"}`}>
-                    We are thrilled to have you onboard. Sendport empowers your team to send high-volume transactional emails with sub-10ms API dispatch times.
+                    We are thrilled to have you onboard. Sendport empowers your team to send high-volume transactional emails using the REST API.
                   </p>
                   <div className="pt-2">
                     <button className={`w-full py-2.5 rounded-xl font-semibold text-xs shadow-md transition-all ${

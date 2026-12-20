@@ -3,9 +3,11 @@ export const siteConfig = {
   legalName: "GetSendport Technologies Inc.",
   brandName: "GetSendport",
   tagline: "The Developer-First Email Delivery & Transactional API Platform",
-  description: "GetSendport is the ultra-fast, high-deliverability email API built for modern developers. 2048-bit RSA DKIM, dynamic templates, live open/click tracking, and instant SMTP relay.",
+  description: "Send transactional email and campaigns with the GetSendport API or SMTP relay. Verify your domain, track delivery and start with 100 free emails a day.",
   url: process.env.NEXT_PUBLIC_APP_URL || "https://getsendport.com",
   domain: "getsendport.com",
+  // Public search identity must remain stable in local and preview builds.
+  canonicalOrigin: "https://getsendport.com",
   founder: {
     name: "Muhammad Umar",
     role: "Founder & Lead Architect",

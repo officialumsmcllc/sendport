@@ -1,21 +1,9 @@
-import { Metadata } from "next";
+import { pageMeta, pageNodes, Schema } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Terms of Service & Acceptable Use Policy | GetSendport",
-  description:
-    "Review GetSendport's Terms of Service, Acceptable Use Policy, 99.99% SLA commitment, and anti-spam deliverability standards.",
-  alternates: {
-    canonical: "https://getsendport.com/terms",
-  },
-  openGraph: {
-    title: "GetSendport Terms of Service",
-    description: "Terms of Service, acceptable use guidelines, and SLA policies for GetSendport customers.",
-    url: "https://getsendport.com/terms",
-    siteName: "GetSendport",
-    type: "website",
-  },
-};
+const path = "/terms";
+const title = "Terms of service";
+export const metadata = pageMeta(path, title, "Read the terms for using GetSendport, including account responsibilities, acceptable email use and billing.");
 
-export default function TermsLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <><Schema nodes={pageNodes(path, title, "WebPage")}/>{children}</>;
 }

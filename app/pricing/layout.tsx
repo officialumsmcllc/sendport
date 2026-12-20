@@ -1,19 +1,9 @@
-import { Metadata } from "next";
+import { pageMeta, pageNodes, Schema } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Pricing & Plans — Free Starter, Growth, and Scale Pro | GetSendport",
-  description: "Transparent, developer-friendly email delivery pricing. Start 100% free with 100 emails/day, 1 verified domain, and 2048-bit DKIM. Upgrade to Growth (90,000 emails/mo) for $20.",
-  alternates: {
-    canonical: "https://getsendport.com/pricing",
-  },
-  openGraph: {
-    title: "GetSendport Pricing — Predictable & Transparent Email Delivery Plans",
-    description: "Send 100 emails/day free forever. High volume plans from $20/month with zero hidden overage fees.",
-    url: "https://getsendport.com/pricing",
-    siteName: "GetSendport",
-  },
-};
+const path = "/pricing";
+const title = "Email API pricing and sending limits";
+export const metadata = pageMeta(path, title, "Compare Starter, Growth and Scale Pro daily sending limits, domain allowances and top-up pricing in your preferred currency.");
 
-export default function PricingLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <><Schema nodes={pageNodes(path, title, "WebPage")}/>{children}</>;
 }

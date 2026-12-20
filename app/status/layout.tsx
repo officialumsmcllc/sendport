@@ -1,21 +1,9 @@
-import { Metadata } from "next";
+import { pageMeta, pageNodes, Schema } from "@/components/seo/JsonLd";
 
-export const metadata: Metadata = {
-  title: "Real-Time System Status & Uptime | GetSendport",
-  description:
-    "Live uptime and latency metrics for GetSendport's global email dispatch nodes, SMTP relays, DKIM DNS verifier, and webhook pipelines.",
-  alternates: {
-    canonical: "https://getsendport.com/status",
-  },
-  openGraph: {
-    title: "GetSendport Live Platform Status & Uptime",
-    description: "99.99% monthly availability across global API dispatch regions and delivery relays.",
-    url: "https://getsendport.com/status",
-    siteName: "GetSendport",
-    type: "website",
-  },
-};
+const path = "/status";
+const title = "Service status";
+export const metadata = pageMeta(path, title, "Check the current response of the GetSendport web service from your browser and see which delivery services are monitored.");
 
-export default function StatusLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <><Schema nodes={pageNodes(path, title, "WebPage")}/>{children}</>;
 }

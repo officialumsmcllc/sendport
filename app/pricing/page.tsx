@@ -62,7 +62,7 @@ export default function PricingPage() {
         "Priority 24/7 Developer Support",
       ],
       ctaText: "Start Growth Plan",
-      ctaHref: "/signup",
+      ctaHref: "/signup?plan=growth",
       popular: true,
     },
     {
@@ -83,7 +83,7 @@ export default function PricingPage() {
         "99.99% SLA & Dedicated Slack Channel",
       ],
       ctaText: "Start Scale Pro",
-      ctaHref: "/signup",
+      ctaHref: "/signup?plan=scale_pro",
       popular: false,
     },
   ];
@@ -118,22 +118,22 @@ export default function PricingPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-pricing flex min-h-screen flex-col">
       <Navbar dark={true} activeCurrency={currency} onCurrencyChange={setCurrency} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20">
           {/* Header */}
           <div className="text-center max-w-3xl mx-auto space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary-500/30 bg-primary-500/10 px-4 py-1.5 text-xs font-semibold text-primary-400">
               <Sparkles className="w-3.5 h-3.5 text-primary-400" />
-              Transparent, Developer-First Pricing
+              Email API pricing
             </div>
             <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              Start Free. Scale Without Limits.
+              Plans for every sending volume
             </h1>
             <p className="text-sm sm:text-base text-slate-400">
-              No surprise overage bills. Generous daily limits, 2048-bit DKIM authentication, and localized multi-currency billing.
+              Start with 100 emails a day. Compare daily limits, domain allowances and prices in your currency.
             </p>
 
             {/* Currency Switcher */}
@@ -189,7 +189,7 @@ export default function PricingPage() {
                     <span className="text-4xl font-black text-white">
                       {p.usdPrice === 0 ? "Free" : formatPrice(p.usdPrice, currency)}
                     </span>
-                    <span className="text-xs text-slate-500">/ month</span>
+                    {p.usdPrice > 0 && <span className="text-xs text-slate-500">/ month</span>}
                   </div>
 
                   <div className="mt-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-center justify-between text-xs">
@@ -294,7 +294,7 @@ export default function PricingPage() {
                   )}
                   <p className="text-sm font-bold text-white">{pack.name}</p>
                   <p className="text-2xl font-black text-amber-400 mt-1">
-                    +{pack.credits.toLocaleString()} <span className="text-xs text-slate-400 font-normal">credits</span>
+                    +{pack.credits.toLocaleString("en-US")} <span className="text-xs text-slate-400 font-normal">credits</span>
                   </p>
                   <p className="text-base font-extrabold text-white mt-2">
                     {formatPrice(pack.price, currency)}

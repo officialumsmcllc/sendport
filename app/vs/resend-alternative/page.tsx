@@ -42,77 +42,11 @@ export default function ResendAlternativePage() {
   ];
 
   // Schema.org Structured Data
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        name: "Sendport Email API",
-        description: "Modern developer-first transactional email API with 2048-bit DKIM, automated warmup, and 90,000 emails/mo for $20.",
-        brand: { "@type": "Brand", name: "Sendport" },
-        offers: [
-          {
-            "@type": "Offer",
-            name: "Starter Free Plan",
-            price: "0",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-          {
-            "@type": "Offer",
-            name: "Growth Plan",
-            price: "20",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://getsendport.com",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Alternatives",
-            item: "https://getsendport.com/vs/resend-alternative",
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "Resend Alternative",
-            item: "https://getsendport.com/vs/resend-alternative",
-          },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.a,
-          },
-        })),
-      },
-    ],
-  };
-
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="sp-public sp-inner sp-vs-resend-alternative flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-16">
           {/* Hero */}
           <div className="text-center space-y-4 max-w-3xl mx-auto">

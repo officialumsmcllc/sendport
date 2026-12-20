@@ -10,7 +10,7 @@ export default function BrevoAlternativePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const comparison = [
-    { feature: "API Dispatch Latency", sendport: "Sub-10ms API response time", brevo: "Standard marketing queue latency", note: "Ultra-fast transactional delivery" },
+    { feature: "API dispatch", sendport: "delivery tracking", brevo: "Standard marketing queue latency", note: "Ultra-fast transactional delivery" },
     { feature: "Starting Tier Volume ($20)", sendport: "90,000 emails/mo (3,000/day)", brevo: "20,000 emails/mo ($25/mo Starter)*", note: "4.5x more volume for less money" },
     { feature: "Account Freezes & False Flags", sendport: "Zero automated freeze traps", brevo: "Frequent automated account suspensions", note: "Reliable developer uptime" },
     { feature: "Automated 30-Day Domain Warmup", sendport: "Included on all accounts", brevo: "Not available on basic tiers", note: "Built for high inbox placement" },
@@ -25,7 +25,7 @@ export default function BrevoAlternativePage() {
   const faqs = [
     {
       q: "Why are developers choosing Sendport over Brevo in 2026?",
-      a: "Brevo was designed primarily for marketing newsletters, making its transactional email API slow and prone to sudden account suspensions. Sendport is built for developers from the ground up: Sub-10ms API response time, 90,000 emails for $20 (compared to 20,000 on Brevo for $25*), native React Email support, and automated 30-day warmup.",
+      a: "Brevo was designed primarily for marketing newsletters, making its transactional email API slow and prone to sudden account suspensions. Sendport is built for developers from the ground up: delivery tracking, 90,000 emails for $20 (compared to 20,000 on Brevo for $25*), native React Email support, and automated 30-day warmup.",
     },
     {
       q: "Can I replace Brevo transactional email SMTP with Sendport?",
@@ -42,75 +42,10 @@ export default function BrevoAlternativePage() {
   ];
 
   // Schema.org Structured Data
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        name: "Sendport Email API - Best Brevo Alternative",
-        description: "High-speed developer email API with Sub-10ms API response time, automated warmup, and 90,000 emails for $20/mo. Best alternative to Brevo.",
-        brand: { "@type": "Brand", name: "Sendport" },
-        offers: [
-          {
-            "@type": "Offer",
-            name: "Starter Free Plan",
-            price: "0",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-          {
-            "@type": "Offer",
-            name: "Growth Plan",
-            price: "20",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://getsendport.com",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Alternatives",
-            item: "https://getsendport.com/vs/brevo-alternative",
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "Brevo Alternative",
-            item: "https://getsendport.com/vs/brevo-alternative",
-          },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.a,
-          },
-        })),
-      },
-    ],
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-amber-500/20 selection:text-amber-300">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="sp-public sp-inner sp-vs-brevo-alternative flex min-h-screen flex-col">
       <Navbar />
+      <main id="sp-main">
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 overflow-hidden">
@@ -124,12 +59,12 @@ export default function BrevoAlternativePage() {
           <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-tight">
             Fast Transactional Emails Without Brevo’s Lag. <br />
             <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-200 bg-clip-text text-transparent">
-              4.5x More Volume. Sub-10ms API Response Time.
+              Email for apps and campaigns.
             </span>
           </h1>
 
           <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-3xl mx-auto leading-relaxed">
-            Brevo charges $25/mo for just 20,000 emails with slow API latency and sudden account verification locks. Sendport delivers 90,000 emails for $20 with native React Email support, Sub-10ms API response time, and automated 30-day domain warmup.
+            Brevo charges $25/mo for just 20,000 emails with slow API latency and sudden account verification locks. Sendport delivers 90,000 emails for $20 with native React Email support, delivery tracking, and automated 30-day domain warmup.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -152,7 +87,7 @@ export default function BrevoAlternativePage() {
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400 font-medium">
             <div className="flex items-center gap-1.5">
               <Zap className="w-4 h-4 text-amber-400" />
-              <span>Sub-10ms API Response Time</span>
+              <span>delivery tracking</span>
             </div>
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -247,7 +182,7 @@ export default function BrevoAlternativePage() {
                 Switch to Sendport Today & Supercharge Your Deliverability.
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-                Enjoy 90,000 monthly emails for $20 with zero contact storage fees and Sub-10ms API response time.
+                Enjoy 90,000 monthly emails for $20 with zero contact storage fees and delivery tracking.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
@@ -269,6 +204,7 @@ export default function BrevoAlternativePage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

@@ -30,10 +30,10 @@ define('SENDPORT_API_KEY', 'sk_live_your_api_key_here');`);
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-integrations-wordpress flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-20">
           {/* Hero Section */}
           <div className="text-center space-y-4 max-w-3xl mx-auto">
@@ -82,7 +82,7 @@ define('SENDPORT_API_KEY', 'sk_live_your_api_key_here');`);
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
                 <Zap className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-white">Sub-10ms REST API</h3>
+              <h3 className="text-base font-bold text-white">REST API</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Traditional SMTP plugins freeze WooCommerce checkout pages while connecting to slow mail hosts. Sendport uses non-blocking HTTP REST dispatch.
               </p>

@@ -82,7 +82,7 @@ export async function sendOrderConfirmation({ order, customer }) {
     },
     {
       q: "How does the Shopify Webhook integration work?",
-      a: "Shopify sends an automated HTTPS POST webhook whenever an order is paid or fulfilled. GetSendport's webhook gateway receives the event in sub-10ms, parses line items and customer details, and dispatches an authentic 2048-bit DKIM signed order confirmation directly to the customer.",
+      a: "Shopify sends an automated HTTPS POST webhook whenever an order is paid or fulfilled. GetSendport's webhook gateway receives the event, parses line items and customer details, and dispatches an authentic 2048-bit DKIM signed order confirmation directly to the customer.",
     },
     {
       q: "Does GetSendport charge for stored contact lists like Klaviyo or Omnisend?",
@@ -90,7 +90,7 @@ export async function sendOrderConfirmation({ order, customer }) {
     },
     {
       q: "Does this work with Headless Shopify and Hydrogen?",
-      a: "Yes! GetSendport offers a modern sub-10ms REST API with native React Email support (@react-email/components). You can build dynamic, high-converting checkout and order templates in pure React.",
+      a: "Yes! GetSendport offers a REST API with native React Email support (@react-email/components). You can build dynamic, high-converting checkout and order templates in pure React.",
     },
     {
       q: "What DNS records do I need to add for my Shopify store domain?",
@@ -99,10 +99,10 @@ export async function sendOrderConfirmation({ order, customer }) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-integrations-shopify flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-24">
           
           {/* HERO SECTION */}
@@ -116,7 +116,7 @@ export async function sendOrderConfirmation({ order, customer }) {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
-              Tired of order confirmations, shipping updates, and abandoned carts landing in your customers&apos; spam folders? Connect your Shopify store to GetSendport&apos;s 2048-bit RSA DKIM delivery engine with sub-10ms edge dispatch.
+              Tired of order confirmations, shipping updates, and abandoned carts landing in your customers&apos; spam folders? Connect your Shopify store to GetSendport&apos;s 2048-bit RSA DKIM delivery engine.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
@@ -365,7 +365,7 @@ export async function sendOrderConfirmation({ order, customer }) {
                   </tr>
                   <tr>
                     <td className="p-4 sm:p-5 font-semibold text-white">Dispatch Latency</td>
-                    <td className="p-4 sm:p-5 text-emerald-400 font-bold">&lt; 10ms Edge Queue</td>
+                    <td className="p-4 sm:p-5 text-emerald-400 font-bold">Depends on workload</td>
                     <td className="p-4 sm:p-5 text-slate-400">1 - 5 minutes delay</td>
                     <td className="p-4 sm:p-5 text-slate-400">Unpredictable queues</td>
                   </tr>

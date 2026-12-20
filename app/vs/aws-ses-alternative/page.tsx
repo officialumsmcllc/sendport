@@ -42,75 +42,10 @@ export default function AwsSesAlternativePage() {
   ];
 
   // Schema.org Structured Data
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        name: "Sendport Email API - Best AWS SES Alternative",
-        description: "Zero AWS Sandbox waiting. Developer-first transactional email API with automated warmup, pre-send spam scoring, and 90,000 emails for $20/mo.",
-        brand: { "@type": "Brand", name: "Sendport" },
-        offers: [
-          {
-            "@type": "Offer",
-            name: "Starter Free Plan",
-            price: "0",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-          {
-            "@type": "Offer",
-            name: "Growth Plan",
-            price: "20",
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-          },
-        ],
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://getsendport.com",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Alternatives",
-            item: "https://getsendport.com/vs/aws-ses-alternative",
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "AWS SES Alternative",
-            item: "https://getsendport.com/vs/aws-ses-alternative",
-          },
-        ],
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: f.a,
-          },
-        })),
-      },
-    ],
-  };
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-amber-500/20 selection:text-amber-300">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <div className="sp-public sp-inner sp-vs-aws-ses-alternative flex min-h-screen flex-col">
       <Navbar />
+      <main id="sp-main">
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 overflow-hidden">
@@ -269,6 +204,7 @@ export default function AwsSesAlternativePage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

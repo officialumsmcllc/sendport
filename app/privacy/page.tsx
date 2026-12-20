@@ -7,10 +7,10 @@ import { ShieldCheck, Lock } from "lucide-react";
 
 export default function PrivacyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-slate-100 selection:bg-white/20 selection:text-white">
+    <div className="sp-public sp-inner sp-privacy flex min-h-screen flex-col">
       <Navbar dark={true} />
 
-      <main className="flex-1 py-16 sm:py-24">
+      <main id="sp-main" className="flex-1 py-16 sm:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div>
             <span className="text-xs font-semibold text-primary-400">Legal & Compliance</span>

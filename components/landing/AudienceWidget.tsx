@@ -9,13 +9,13 @@ export function AudienceWidget() {
       <div className="text-center mb-10">
         <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-900/60 px-3.5 py-1 text-xs font-semibold text-slate-300 backdrop-blur mb-4">
           <Users className="w-3.5 h-3.5 text-sky-400" />
-          <span>Audiences & Analytics</span>
+          <span>Example audience</span>
         </div>
         <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Go <span className="bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">beyond editing</span>
+          Manage <span className="bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">your contacts</span>
         </h2>
         <p className="mt-3 text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-          Group and control your contacts in a simple and intuitive way. Straightforward analytics and reporting tools that will help you send better emails.
+          See how a sample contact list turns into campaign reports. These examples use simulated data.
         </p>
       </div>
 
@@ -123,7 +123,7 @@ export function AudienceWidget() {
             {/* Sparkline visualization */}
             <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800">
               <div className="flex justify-between text-xs text-slate-400 mb-2">
-                <span>Sending Velocity (sub-10ms)</span>
+                <span>Example sending activity</span>
                 <span className="text-emerald-400 font-bold">100% On Time</span>
               </div>
               <div className="h-10 flex items-end gap-1">
