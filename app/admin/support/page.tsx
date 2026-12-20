@@ -6,22 +6,12 @@ import {
   Mail,
   Send,
   CheckCircle2,
-  Clock,
   Search,
-  Filter,
   RefreshCw,
-  User,
   ShieldCheck,
   AlertCircle,
   Trash2,
   MessageSquare,
-  Sparkles,
-  ArrowRight,
-  ExternalLink,
-  ChevronRight,
-  Check,
-  Headphones,
-  AtSign
 } from "lucide-react";
 
 interface SupportTicket {
@@ -228,23 +218,15 @@ export default function AdminSupportPage() {
       {/* Top Banner & KPI Metrics */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-1.5 font-mono">
-            <Headphones className="w-3.5 h-3.5" /> Native Support Helpdesk & Direct Dispatch
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
-            <MessageSquare className="w-6 h-6 text-amber-400" />
-            Support Inquiries & Customer Communications
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Incoming inquiries from <span className="text-white font-mono">/contact</span>. Reply directly from <span className="text-amber-400 font-mono">support@getsendport.com</span> with 2048-bit DKIM direct MTA delivery.
-          </p>
+          <h1>Support</h1>
+          <p>Review customer requests and send replies.</p>
         </div>
 
         <button
           onClick={fetchTickets}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/10 bg-[#0d1424] text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-colors self-start md:self-auto shadow-sm"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/10 ad-surface text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-colors self-start md:self-auto shadow-sm"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-amber-400" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-400" : ""}`} />
           Refresh Queue
         </button>
       </div>
@@ -252,11 +234,11 @@ export default function AdminSupportPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: "Total Inquiries", count: counts.total, color: "text-white", bg: "bg-[#0d1424] border-white/5" },
+          { label: "Total Inquiries", count: counts.total, color: "text-white", bg: "ad-surface border-white/5" },
           { label: "New & Unread", count: counts.new, color: "text-amber-400", bg: "bg-amber-500/[0.08] border-amber-500/20" },
           { label: "In Progress / Open", count: counts.open, color: "text-sky-400", bg: "bg-sky-500/[0.08] border-sky-500/20" },
           { label: "Replied", count: counts.replied, color: "text-emerald-400", bg: "bg-emerald-500/[0.08] border-emerald-500/20" },
-          { label: "Closed / Resolved", count: counts.closed, color: "text-slate-500", bg: "bg-[#0d1424] border-white/5" },
+          { label: "Closed / Resolved", count: counts.closed, color: "text-slate-500", bg: "ad-surface border-white/5" },
         ].map((kpi) => (
           <div key={kpi.label} className={`p-4 rounded-2xl border ${kpi.bg} space-y-1 shadow-sm`}>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{kpi.label}</p>
@@ -289,7 +271,7 @@ export default function AdminSupportPage() {
       {/* Main Split-Pane Helpdesk Interface */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[640px]">
         {/* Left Pane: Tickets List */}
-        <div className="lg:col-span-5 rounded-2xl border border-white/5 bg-[#0d1424] p-4 flex flex-col space-y-3 shadow-xl">
+        <div className="lg:col-span-5 rounded-2xl border border-white/5 ad-surface p-4 flex flex-col space-y-3 shadow-xl">
           {/* Search & Filters */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
@@ -298,7 +280,7 @@ export default function AdminSupportPage() {
               placeholder="Search by email, name, or #SPT-..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-[#080d19] border border-white/10 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+              className="w-full pl-9 pr-3 py-2 ad-inset border border-white/10 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 transition-colors"
             />
           </form>
 
@@ -310,8 +292,8 @@ export default function AdminSupportPage() {
                 onClick={() => setFilterStatus(s)}
                 className={`px-3 py-1 rounded-lg font-bold transition-colors shrink-0 text-[10px] uppercase tracking-wider ${
                   filterStatus === s
-                    ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black shadow-sm"
-                    : "bg-[#080d19] text-slate-400 hover:text-white border border-white/5"
+                    ? "ad-action font-black shadow-sm"
+                    : "ad-inset text-slate-400 hover:text-white border border-white/5"
                 }`}
               >
                 {s}
@@ -323,7 +305,7 @@ export default function AdminSupportPage() {
           <div className="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[560px]">
             {loading ? (
               <div className="py-20 text-center text-xs text-slate-500 space-y-2">
-                <RefreshCw className="w-5 h-5 mx-auto animate-spin text-amber-400" />
+                <RefreshCw className="w-5 h-5 mx-auto animate-spin text-blue-400" />
                 <p>Loading support queue...</p>
               </div>
             ) : tickets.length === 0 ? (
@@ -341,7 +323,7 @@ export default function AdminSupportPage() {
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       isSelected
                         ? "border-amber-500/50 bg-gradient-to-r from-amber-500/[0.08] to-transparent shadow-lg"
-                        : "border-white/5 bg-[#080d19]/60 hover:border-white/15 hover:bg-[#080d19]"
+                        : "border-white/5 bg-[#080d19]/60 hover:border-white/15 hover:bg-[#0b1019]"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
@@ -376,7 +358,7 @@ export default function AdminSupportPage() {
         </div>
 
         {/* Right Pane: Ticket Conversation & Direct Email Reply */}
-        <div className="lg:col-span-7 rounded-2xl border border-white/5 bg-[#0d1424] p-6 flex flex-col justify-between space-y-6 shadow-xl">
+        <div className="lg:col-span-7 rounded-2xl border border-white/5 ad-surface p-6 flex flex-col justify-between space-y-6 shadow-xl">
           {selectedTicket ? (
             <div className="space-y-6">
               {/* Ticket Top Header */}
@@ -397,7 +379,7 @@ export default function AdminSupportPage() {
                   <select
                     value={selectedTicket.status}
                     onChange={(e) => handleUpdateStatus(e.target.value as any)}
-                    className="bg-[#080d19] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 font-semibold"
+                    className="ad-inset border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-400 font-semibold"
                   >
                     <option value="NEW">Mark as NEW</option>
                     <option value="OPEN">Mark as OPEN</option>
@@ -408,7 +390,7 @@ export default function AdminSupportPage() {
                   <button
                     onClick={handleDeleteTicket}
                     title="Delete ticket"
-                    className="p-1.5 rounded-xl border border-white/10 bg-[#080d19] text-slate-400 hover:text-rose-400 hover:border-rose-500/30 transition-colors"
+                    className="p-1.5 rounded-xl border border-white/10 ad-inset text-slate-400 hover:text-rose-400 hover:border-rose-500/30 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -416,7 +398,7 @@ export default function AdminSupportPage() {
               </div>
 
               {/* Customer Info Card */}
-              <div className="p-3.5 rounded-xl border border-white/5 bg-[#080d19] flex flex-wrap items-center justify-between text-xs gap-3">
+              <div className="p-3.5 rounded-xl border border-white/5 ad-inset flex flex-wrap items-center justify-between text-xs gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs">
                     {(selectedTicket.name || selectedTicket.email)[0].toUpperCase()}
@@ -441,7 +423,7 @@ export default function AdminSupportPage() {
                 <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <Mail className="w-3.5 h-3.5 text-amber-400" /> Customer Inquiry Message:
                 </div>
-                <div className="p-4 rounded-xl border border-white/5 bg-[#080d19] text-xs text-slate-200 leading-relaxed whitespace-pre-wrap font-sans">
+                <div className="p-4 rounded-xl border border-white/5 ad-inset text-xs text-slate-200 leading-relaxed whitespace-pre-wrap font-sans">
                   {selectedTicket.message}
                 </div>
               </div>
@@ -476,7 +458,7 @@ export default function AdminSupportPage() {
                     value={responderName}
                     onChange={(e) => setResponderName(e.target.value)}
                     placeholder="Responder Title"
-                    className="bg-[#080d19] border border-white/10 rounded-xl px-2.5 py-1 text-[11px] text-slate-300 w-48 text-right focus:outline-none focus:border-amber-400"
+                    className="ad-inset border border-white/10 rounded-xl px-2.5 py-1 text-[11px] text-slate-300 w-48 text-right focus:outline-none focus:border-blue-400"
                   />
                 </div>
 
@@ -493,7 +475,7 @@ export default function AdminSupportPage() {
                       key={tpl.key}
                       type="button"
                       onClick={() => handleSelectTemplate(tpl.key)}
-                      className="px-2.5 py-1 rounded-lg border border-white/5 bg-[#080d19] text-slate-400 hover:text-amber-400 hover:border-amber-500/30 transition-colors text-[10px] font-semibold"
+                      className="px-2.5 py-1 rounded-lg border border-white/5 ad-inset text-slate-400 hover:text-amber-400 hover:border-amber-500/30 transition-colors text-[10px] font-semibold"
                     >
                       {tpl.label}
                     </button>
@@ -506,7 +488,7 @@ export default function AdminSupportPage() {
                   value={replyContent}
                   onChange={(e) => setReplyContent(e.target.value)}
                   placeholder={`Write your direct response to ${selectedTicket.name || selectedTicket.email}... When dispatched, an official DKIM-signed email will arrive in their inbox.`}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] p-3.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 leading-relaxed resize-none transition-colors"
+                  className="w-full rounded-xl border border-white/10 ad-inset p-3.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 leading-relaxed resize-none transition-colors"
                 />
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
@@ -517,7 +499,7 @@ export default function AdminSupportPage() {
                   <button
                     onClick={handleSendReply}
                     disabled={sendingReply || !replyContent.trim()}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-amber-500/20 active:scale-95"
+                    className="px-5 py-2.5 rounded-xl ad-action font-black text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-blue-500/20 active:scale-95"
                   >
                     {sendingReply ? (
                       <>

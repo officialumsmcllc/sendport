@@ -5,18 +5,10 @@ import {
   Globe2,
   Search,
   RefreshCw,
-  ShieldCheck,
-  ShieldAlert,
   CheckCircle2,
-  XCircle,
-  ExternalLink,
   Sparkles,
   Building2,
-  Mail,
-  Sliders,
   Check,
-  Radio,
-  FileCheck2
 } from "lucide-react";
 
 export default function AdminDomainsPage() {
@@ -80,27 +72,15 @@ export default function AdminDomainsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-wider">
-              DNS Authentication Registry
-            </span>
-            <span className="text-xs text-slate-500">•</span>
-            <span className="text-xs text-slate-400 font-mono">2048-bit RSA DKIM & SPF Ledger</span>
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5 mt-1.5">
-            <Globe2 className="w-6 h-6 text-amber-400" />
-            Customer Sending Domains Management
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Global directory of all customer custom sender domains, RSA-2048 DKIM records, SPF alignments, and verification statuses.
-          </p>
+          <h1>Domains</h1>
+          <p>Check sending domains and DNS verification.</p>
         </div>
         <button
           onClick={fetchDomains}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1424] px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
           Refresh Domains
         </button>
       </div>
@@ -114,7 +94,7 @@ export default function AdminDomainsPage() {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Added Domains</span>
           {loading ? (
             <div className="h-9 w-16 bg-white/5 rounded animate-pulse my-1" />
@@ -156,7 +136,7 @@ export default function AdminDomainsPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-4 shadow-xl">
+      <div className="rounded-2xl border border-white/5 ad-surface p-4 shadow-xl">
         <div className="relative w-full max-w-md">
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
           <input
@@ -164,14 +144,14 @@ export default function AdminDomainsPage() {
             placeholder="Search by domain name, user email, or workspace..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#080d19] pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-white/10 ad-inset pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-400 focus:outline-none transition-colors"
           />
         </div>
       </div>
 
       {/* Domains Table */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] shadow-2xl overflow-hidden">
-        <div className="p-4 border-b border-white/5 bg-[#080d19] flex items-center justify-between">
+      <div className="rounded-2xl border border-white/5 ad-surface shadow-2xl overflow-hidden">
+        <div className="p-4 border-b border-white/5 ad-inset flex items-center justify-between">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Domains Directory ({loading ? "Loading..." : filtered.length})
           </h2>
@@ -188,8 +168,8 @@ export default function AdminDomainsPage() {
           <div className="p-12 text-center text-slate-500 text-xs">No customer domains found.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/5 bg-[#080d19] text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4">Sender Domain</th>
                   <th className="p-4">Owner / Workspace</th>

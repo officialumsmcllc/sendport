@@ -9,21 +9,13 @@ import {
   Edit,
   Sliders,
   RotateCcw,
-  Building2,
   KeyRound,
   Eye,
   EyeOff,
-  Mail,
-  Sparkles,
   Copy,
   Check,
-  ShieldAlert,
-  ArrowRight,
   Filter,
-  Download,
-  Zap,
   Clock,
-  Calendar,
 } from "lucide-react";
 
 export default function AdminUsersPage() {
@@ -212,21 +204,16 @@ export default function AdminUsersPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-white/5">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
-            <Users className="w-6 h-6 text-amber-400" />
-            Registered Platform Users & Workspaces
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Global directory of all Sendport accounts, active roles, workspace daily quotas, and sending permissions.
-          </p>
+          <h1>Users</h1>
+          <p>Manage accounts, workspace plans and sending limits.</p>
         </div>
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => fetchUsers(true)}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1424] px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
           </button>
         </div>
@@ -239,76 +226,41 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      {/* KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Users</span>
-            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-              <Users className="w-4 h-4" />
-            </div>
+      <dl className="ad-card ad-summary">
+        {[
+          ["Total users", stats?.totalUsers],
+          ["Active workspaces", stats?.activeWorkspacesCount],
+          ["Administrators", stats?.totalAdmins],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{loading ? "…" : (value ?? 0).toLocaleString()}</dd>
           </div>
-          {loading ? (
-            <div className="h-9 w-20 bg-slate-800/60 rounded animate-pulse my-2" />
-          ) : (
-            <p className="text-3xl font-black text-white mt-2">{stats?.totalUsers || 0}</p>
-          )}
-          <p className="text-[11px] text-slate-500 mt-1">Registered tenant accounts</p>
-        </div>
-
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Workspaces</span>
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              <Building2 className="w-4 h-4" />
-            </div>
-          </div>
-          {loading ? (
-            <div className="h-9 w-20 bg-slate-800/60 rounded animate-pulse my-2" />
-          ) : (
-            <p className="text-3xl font-black text-amber-400 mt-2">{stats?.activeWorkspacesCount || 0}</p>
-          )}
-          <p className="text-[11px] text-slate-500 mt-1">Isolated client workspaces</p>
-        </div>
-
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl hover:border-white/10 transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Platform Admins</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <ShieldAlert className="w-4 h-4" />
-            </div>
-          </div>
-          {loading ? (
-            <div className="h-9 w-20 bg-slate-800/60 rounded animate-pulse my-2" />
-          ) : (
-            <p className="text-3xl font-black text-emerald-400 mt-2">{stats?.totalAdmins || 0}</p>
-          )}
-          <p className="text-[11px] text-slate-500 mt-1">Root administrator accounts</p>
-        </div>
-      </div>
+        ))}
+      </dl>
 
       {/* Filter & Search Bar */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-4 shadow-xl flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="rounded-2xl border border-white/5 ad-surface p-4 shadow-xl flex flex-col md:flex-row items-center flex-wrap justify-between gap-3">
         <div className="relative w-full md:max-w-md">
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
           <input
             type="text"
-            placeholder="Search by email, name, or workspace ID..."
+            aria-label="Search users by email, name, or workspace ID" placeholder="Email, name or workspace ID"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#080d19] pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 ad-inset pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-400 focus:outline-none"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <div className="flex items-center gap-1 bg-[#080d19] p-1 rounded-xl border border-white/5 text-xs">
+          <div className="flex items-center gap-1 ad-inset p-1 rounded-xl border border-white/5 text-xs">
             {(["ALL", "STARTER", "GROWTH", "SCALE_PRO"] as const).map((p) => (
               <button
                 key={p}
                 onClick={() => setFilterPlan(p)}
                 className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition-all cursor-pointer ${
                   filterPlan === p
-                    ? "bg-amber-500 text-slate-950 shadow-sm"
+                    ? "ad-action shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -320,7 +272,7 @@ export default function AdminUsersPage() {
           <select
             value={filterRole}
             onChange={(e) => setFilterRole(e.target.value)}
-            className="rounded-xl border border-white/10 bg-[#080d19] px-3 py-1.5 text-xs text-slate-300 font-bold focus:border-amber-400 focus:outline-none cursor-pointer"
+            className="rounded-xl border border-white/10 ad-inset px-3 py-1.5 text-xs text-slate-300 font-bold focus:border-blue-400 focus:outline-none cursor-pointer"
           >
             <option value="ALL">All Roles</option>
             <option value="USER">Regular Users</option>
@@ -330,8 +282,8 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] shadow-2xl overflow-hidden">
-        <div className="p-4 border-b border-white/5 bg-[#080d19] flex items-center justify-between">
+      <div className="rounded-2xl border border-white/5 ad-surface shadow-2xl overflow-hidden">
+        <div className="p-4 border-b border-white/5 ad-inset flex items-center justify-between">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
             <span>Accounts Directory</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/5 border border-white/10 text-slate-400">
@@ -355,8 +307,8 @@ export default function AdminUsersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/5 bg-[#080d19] text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4">User Details</th>
                   <th className="p-4">Role</th>
@@ -452,14 +404,14 @@ export default function AdminUsersPage() {
                         <button
                           onClick={() => handleResetQuota(user)}
                           title="Reset today's used quota back to 0"
-                          className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#080d19] hover:bg-white/5 text-slate-300 hover:text-amber-400 transition-colors inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg border border-white/10 ad-inset hover:bg-white/5 text-slate-300 hover:text-amber-400 transition-colors inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Reset</span>
                         </button>
                         <button
                           onClick={() => openEditModal(user)}
-                          className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black transition-all inline-flex items-center gap-1.5 text-[11px] shadow-sm cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg ad-action font-black transition-all inline-flex items-center gap-1.5 text-[11px] shadow-sm cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                           <span>Manage</span>
@@ -477,7 +429,7 @@ export default function AdminUsersPage() {
       {/* Edit User & Quotas Modal */}
       {selectedUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0d1424] p-6 shadow-2xl space-y-5 ring-1 ring-white/10">
+          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 ad-surface p-6 shadow-2xl space-y-5 ring-1 ring-white/10">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-amber-400" />
@@ -491,7 +443,7 @@ export default function AdminUsersPage() {
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-0.5">
+            <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-0.5">
               <p className="text-xs font-bold text-white">{selectedUser.email}</p>
               <p className="text-[11px] text-slate-400 font-mono">User ID: {selectedUser.id}</p>
             </div>
@@ -507,7 +459,7 @@ export default function AdminUsersPage() {
                     className={`p-3 rounded-xl border text-left font-bold text-xs transition-all cursor-pointer ${
                       editRole === "USER"
                         ? "bg-white/10 border-white/30 text-white"
-                        : "bg-[#080d19] border-white/5 text-slate-400 hover:text-white"
+                        : "ad-inset border-white/5 text-slate-400 hover:text-white"
                     }`}
                   >
                     <div>USER</div>
@@ -520,7 +472,7 @@ export default function AdminUsersPage() {
                     className={`p-3 rounded-xl border text-left font-bold text-xs transition-all cursor-pointer ${
                       editRole === "ADMIN"
                         ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
-                        : "bg-[#080d19] border-white/5 text-slate-400 hover:text-white"
+                        : "ad-inset border-white/5 text-slate-400 hover:text-white"
                     }`}
                   >
                     <div className="text-amber-400 font-black">ADMIN</div>
@@ -545,8 +497,8 @@ export default function AdminUsersPage() {
                       }}
                       className={`p-2.5 rounded-xl border text-center font-bold text-xs transition-all cursor-pointer ${
                         editPlan === tier
-                          ? "bg-amber-500 text-slate-950 border-amber-400 shadow-sm"
-                          : "bg-[#080d19] border-white/5 text-slate-400 hover:text-white"
+                          ? "ad-action shadow-sm"
+                          : "ad-inset border-white/5 text-slate-400 hover:text-white"
                       }`}
                     >
                       {tier}
@@ -567,12 +519,12 @@ export default function AdminUsersPage() {
                   max="1000000"
                   value={editQuota}
                   onChange={(e) => setEditQuota(parseInt(e.target.value, 10) || 100)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2.5 font-mono text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2.5 font-mono text-xs text-white focus:border-blue-400 focus:outline-none"
                 />
               </div>
 
               {/* Plan Validity Remaining Days */}
-              <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-2">
+              <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-slate-300 flex items-center gap-1.5 text-xs">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
@@ -596,7 +548,7 @@ export default function AdminUsersPage() {
                       onClick={() => setEditExpiryDays(preset.val)}
                       className={`px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
                         editExpiryDays === preset.val
-                          ? "bg-amber-500 text-slate-950 border-amber-400 shadow-sm"
+                          ? "ad-action shadow-sm"
                           : "bg-white/5 border-white/5 text-slate-300 hover:text-white"
                       }`}
                     >
@@ -612,7 +564,7 @@ export default function AdminUsersPage() {
                   placeholder="Remaining days (e.g. 24 or 30). 0 for Lifetime."
                   value={editExpiryDays}
                   onChange={(e) => setEditExpiryDays(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#0d1424] px-3.5 py-2 font-mono text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 ad-surface px-3.5 py-2 font-mono text-xs text-white focus:border-blue-400 focus:outline-none"
                 />
                 <p className="text-[10px] text-slate-500">
                   Calculated dynamically from today. Enter number of days until subscription expires.
@@ -620,7 +572,7 @@ export default function AdminUsersPage() {
               </div>
 
               {/* Password Override */}
-              <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-2.5">
+              <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-slate-300 flex items-center gap-1.5">
                     <KeyRound className="w-3.5 h-3.5 text-amber-400" />
@@ -640,7 +592,7 @@ export default function AdminUsersPage() {
                     placeholder="Enter new password (or leave blank to keep unchanged)"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#0d1424] pl-3.5 pr-10 py-2.5 font-mono text-xs text-white placeholder-slate-600 focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 ad-surface pl-3.5 pr-10 py-2.5 font-mono text-xs text-white placeholder-slate-600 focus:border-blue-400 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -653,7 +605,7 @@ export default function AdminUsersPage() {
               </div>
 
               {/* Password Reset Email Trigger */}
-              <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-2">
+              <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-bold text-slate-300">Dispatch Password Reset Email</p>
@@ -663,7 +615,7 @@ export default function AdminUsersPage() {
                     type="button"
                     disabled={sendingReset}
                     onClick={handleSendResetEmail}
-                    className="px-3 py-1.5 rounded-lg border border-white/10 bg-[#0d1424] hover:bg-white/10 text-xs font-bold text-slate-200 disabled:opacity-50 transition-all cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-white/10 ad-surface hover:bg-white/10 text-xs font-bold text-slate-200 disabled:opacity-50 transition-all cursor-pointer"
                   >
                     {sendingReset ? "Sending..." : "Send Reset Email"}
                   </button>
@@ -702,7 +654,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={updating}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs transition-all shadow-md disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-xl ad-action font-black text-xs transition-all shadow-md disabled:opacity-50 cursor-pointer"
                 >
                   {updating ? "Saving Changes..." : "Save Account Settings"}
                 </button>

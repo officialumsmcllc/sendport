@@ -5,9 +5,6 @@ import {
   Mail,
   Search,
   RefreshCw,
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
   Eye,
   MousePointer,
   Building2,
@@ -16,9 +13,6 @@ import {
   Monitor,
   Smartphone,
   ShieldCheck,
-  Clock,
-  Layers,
-  Send
 } from "lucide-react";
 
 export default function AdminLogsPage() {
@@ -70,34 +64,22 @@ export default function AdminLogsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-wider">
-              Live Relay Feed
-            </span>
-            <span className="text-xs text-slate-500">•</span>
-            <span className="text-xs text-slate-400 font-mono">Real-Time SMTP Telemetry</span>
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5 mt-1.5">
-            <Mail className="w-6 h-6 text-amber-400" />
-            Global Email Dispatch Stream & Deliverability Logs
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Real-time feed of all transactional and bulk emails processed across every workspace and custom domain.
-          </p>
+          <h1>Email logs</h1>
+          <p>Find a message, inspect delivery details or investigate a bounce.</p>
         </div>
         <button
           onClick={() => fetchLogs(true)}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1424] px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
           Refresh Feed
         </button>
       </div>
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Volume</span>
           {loading ? (
             <div className="h-9 w-16 bg-white/5 rounded animate-pulse my-1" />
@@ -139,7 +121,7 @@ export default function AdminLogsPage() {
       </div>
 
       {/* Controls Bar */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="rounded-2xl border border-white/5 ad-surface p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full max-w-md">
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
           <input
@@ -147,7 +129,7 @@ export default function AdminLogsPage() {
             placeholder="Search by recipient, sender, subject, or message ID..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#080d19] pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-white/10 ad-inset pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-400 focus:outline-none transition-colors"
           />
         </div>
 
@@ -158,8 +140,8 @@ export default function AdminLogsPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                 statusFilter === st
-                  ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black shadow-md shadow-amber-500/20"
-                  : "bg-[#080d19] text-slate-400 hover:text-white border border-white/5"
+                  ? "ad-action font-black shadow-md shadow-blue-500/20"
+                  : "ad-inset text-slate-400 hover:text-white border border-white/5"
               }`}
             >
               {st}
@@ -169,8 +151,8 @@ export default function AdminLogsPage() {
       </div>
 
       {/* Logs Table */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] shadow-2xl overflow-hidden">
-        <div className="p-4 border-b border-white/5 bg-[#080d19] flex items-center justify-between">
+      <div className="rounded-2xl border border-white/5 ad-surface shadow-2xl overflow-hidden">
+        <div className="p-4 border-b border-white/5 ad-inset flex items-center justify-between">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Dispatch Stream ({loading ? "Loading..." : `${filtered.length} recent events`})
           </h2>
@@ -187,8 +169,8 @@ export default function AdminLogsPage() {
           <div className="p-12 text-center text-slate-500 text-xs">No email logs found matching filter.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/5 bg-[#080d19] text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4">Message ID & Subject</th>
                   <th className="p-4">From &rarr; To</th>
@@ -260,9 +242,9 @@ export default function AdminLogsPage() {
       {/* Comprehensive Sandboxed Email Content & Delivery Inspector Modal */}
       {selectedLog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-5xl h-[88vh] flex flex-col rounded-3xl border border-white/10 bg-[#0d1424] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-5xl h-[88vh] flex flex-col rounded-3xl border border-white/10 ad-surface shadow-2xl overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#080d19]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 ad-inset">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
                   <Mail className="w-5 h-5" />
@@ -304,7 +286,7 @@ export default function AdminLogsPage() {
                   onClick={() => setModalTab("render")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     modalTab === "render"
-                      ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black shadow-sm"
+                      ? "ad-action font-black shadow-sm"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -315,7 +297,7 @@ export default function AdminLogsPage() {
                   onClick={() => setModalTab("overview")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     modalTab === "overview"
-                      ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black shadow-sm"
+                      ? "ad-action font-black shadow-sm"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -326,7 +308,7 @@ export default function AdminLogsPage() {
                   onClick={() => setModalTab("source")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     modalTab === "source"
-                      ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black shadow-sm"
+                      ? "ad-action font-black shadow-sm"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -337,7 +319,7 @@ export default function AdminLogsPage() {
 
               <div className="flex items-center gap-2.5">
                 {modalTab === "render" && (
-                  <div className="flex items-center border border-white/10 rounded-xl bg-[#080d19] p-0.5">
+                  <div className="flex items-center border border-white/10 rounded-xl ad-inset p-0.5">
                     <button
                       onClick={() => setRenderDevice("desktop")}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
@@ -394,7 +376,7 @@ export default function AdminLogsPage() {
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto p-6 bg-[#0a0f1b] flex flex-col items-center justify-start">
+            <div className="flex-1 overflow-y-auto p-6 ad-inset flex flex-col items-center justify-start">
               {modalTab === "render" ? (
                 <div
                   className={`w-full transition-all duration-300 h-full flex flex-col items-center ${
@@ -418,14 +400,14 @@ export default function AdminLogsPage() {
                 </div>
               ) : modalTab === "overview" ? (
                 <div className="w-full max-w-3xl space-y-4 text-xs">
-                  <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-6 space-y-4 shadow-xl">
+                  <div className="rounded-2xl border border-white/5 ad-surface p-6 space-y-4 shadow-xl">
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-amber-400" />
                       Detailed Dispatch & Security Vitals
                     </h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-1">
+                      <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-1">
                         <span className="text-[10px] font-bold uppercase text-slate-500">DKIM Authentication</span>
                         <div className="text-emerald-400 font-bold text-sm">
                           {selectedLog.dkimSigned ? "DKIM RSA-2048 Cryptographically Signed" : "No signature"}
@@ -433,7 +415,7 @@ export default function AdminLogsPage() {
                         <span className="text-[10px] text-slate-400 block">Signed with tenant workspace key</span>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-1">
+                      <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-1">
                         <span className="text-[10px] font-bold uppercase text-slate-500">Engagement Metrics</span>
                         <div className="text-white font-bold text-sm flex items-center gap-4">
                           <span className="text-sky-400">Opens: {selectedLog.openCount || 0}</span>
@@ -442,15 +424,15 @@ export default function AdminLogsPage() {
                         <span className="text-[10px] text-slate-400 block">Real-time pixel and redirect telemetry</span>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-1">
+                      <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-1">
                         <span className="text-[10px] font-bold uppercase text-slate-500">Dispatch IP Address</span>
                         <div className="text-white font-mono text-sm">
-                          {selectedLog.ipAddress || "45.59.103.242 (AlphaVPS Ryzen KVM)"}
+                          {selectedLog.ipAddress || "Not recorded"}
                         </div>
                         <span className="text-[10px] text-slate-400 block">Outbound MTA egress interface</span>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-[#080d19] border border-white/5 space-y-1">
+                      <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-1">
                         <span className="text-[10px] font-bold uppercase text-slate-500">Timestamp</span>
                         <div className="text-white font-mono text-sm">
                           {new Date(selectedLog.createdAt).toLocaleString()}
@@ -470,7 +452,7 @@ export default function AdminLogsPage() {
               ) : (
                 /* Source Tab */
                 <div className="w-full max-w-4xl h-full flex flex-col space-y-3">
-                  <div className="flex-1 rounded-2xl border border-white/5 bg-[#080d19] p-4 font-mono text-xs text-amber-200 overflow-auto leading-relaxed shadow-xl">
+                  <div className="flex-1 rounded-2xl border border-white/5 ad-inset p-4 font-mono text-xs text-amber-200 overflow-auto leading-relaxed shadow-xl">
                     <pre className="whitespace-pre-wrap">
                       {selectedLog.htmlBody || selectedLog.textBody || "No message body recorded for this log entry."}
                     </pre>

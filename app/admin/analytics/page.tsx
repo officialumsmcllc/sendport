@@ -2,23 +2,17 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  BarChart3,
-  TrendingUp,
   Mail,
-  CheckCircle2,
   DollarSign,
   Users,
   ShieldCheck,
-  AlertTriangle,
   RefreshCw,
   Building2,
   Globe2,
   Zap,
   ArrowUpRight,
-  ArrowDownRight,
-  PieChart as PieIcon,
   Activity,
-  Layers
+  PieChart as PieIcon,
 } from "lucide-react";
 
 export default function AdminAnalyticsPage() {
@@ -49,27 +43,15 @@ export default function AdminAnalyticsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-wider">
-              Executive Intelligence
-            </span>
-            <span className="text-xs text-slate-500">•</span>
-            <span className="text-xs text-slate-400 font-mono">Real-Time Platform KPI Engine</span>
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5 mt-1.5">
-            <BarChart3 className="w-6 h-6 text-amber-400" />
-            Global Platform Analytics & Revenue
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Real-time aggregate delivery throughput, platform earnings, subscription breakdowns, and workspace activity.
-          </p>
+          <h1>Analytics</h1>
+          <p>Track revenue, account growth and email performance.</p>
         </div>
         <button
           onClick={fetchAnalytics}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1424] px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
           Refresh Stats
         </button>
       </div>
@@ -77,7 +59,7 @@ export default function AdminAnalyticsPage() {
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Platform Revenue */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl relative overflow-hidden group">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Volume Revenue</span>
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -102,7 +84,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Global Delivered Emails */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl relative overflow-hidden group">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Emails Processed</span>
             <div className="p-2 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
@@ -120,12 +102,12 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-semibold text-sky-400">Sent</span>
           </div>
           <p className="text-[11px] text-slate-500 mt-1">
-            {metrics?.deliveryRate || "99.8"}% Platform Deliverability
+            {metrics?.totalEmails ? metrics.deliveryRate + "%" : "—"} Platform Deliverability
           </p>
         </div>
 
         {/* Active Workspaces & Users */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl relative overflow-hidden group">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Platform Accounts</span>
             <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
@@ -148,7 +130,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Verified Custom Sending Domains */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl relative overflow-hidden group">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl relative overflow-hidden group">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sending Domains</span>
             <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
@@ -174,7 +156,7 @@ export default function AdminAnalyticsPage() {
       {/* Deliverability & Breakdown Sections */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Deliverability Health Radar */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl space-y-4">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -189,12 +171,12 @@ export default function AdminAnalyticsPage() {
             <div>
               <div className="flex justify-between text-xs mb-1.5 font-semibold">
                 <span className="text-slate-400">Successful Delivery Rate</span>
-                <span className="text-emerald-400 font-mono font-bold">{metrics?.deliveryRate || "99.8"}%</span>
+                <span className="text-emerald-400 font-mono font-bold">{metrics?.totalEmails ? metrics.deliveryRate + "%" : "—"}</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#080d19] overflow-hidden border border-white/5">
+              <div className="w-full h-2 rounded-full ad-inset overflow-hidden border border-white/5">
                 <div
                   className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
-                  style={{ width: `${Math.min(Number(metrics?.deliveryRate || 99.8), 100)}%` }}
+                  style={{ width: `${Math.min(Number(metrics?.deliveryRate || 0), 100)}%` }}
                 />
               </div>
             </div>
@@ -204,7 +186,7 @@ export default function AdminAnalyticsPage() {
                 <span className="text-slate-400">Open Tracking Rate</span>
                 <span className="text-sky-400 font-mono font-bold">{metrics?.openRate || "0.0"}%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#080d19] overflow-hidden border border-white/5">
+              <div className="w-full h-2 rounded-full ad-inset overflow-hidden border border-white/5">
                 <div
                   className="h-full bg-sky-500 rounded-full"
                   style={{ width: `${Math.min(Number(metrics?.openRate || 0), 100)}%` }}
@@ -217,7 +199,7 @@ export default function AdminAnalyticsPage() {
                 <span className="text-slate-400">Click Through Rate</span>
                 <span className="text-amber-400 font-mono font-bold">{metrics?.clickRate || "0.0"}%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#080d19] overflow-hidden border border-white/5">
+              <div className="w-full h-2 rounded-full ad-inset overflow-hidden border border-white/5">
                 <div
                   className="h-full bg-amber-500 rounded-full"
                   style={{ width: `${Math.min(Number(metrics?.clickRate || 0), 100)}%` }}
@@ -228,12 +210,12 @@ export default function AdminAnalyticsPage() {
             <div>
               <div className="flex justify-between text-xs mb-1.5 font-semibold">
                 <span className="text-slate-400">Global Bounce Rate</span>
-                <span className="text-rose-400 font-mono font-bold">{metrics?.bounceRate || "0.15"}%</span>
+                <span className="text-rose-400 font-mono font-bold">{metrics?.totalEmails ? metrics.bounceRate + "%" : "—"}</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#080d19] overflow-hidden border border-white/5">
+              <div className="w-full h-2 rounded-full ad-inset overflow-hidden border border-white/5">
                 <div
                   className="h-full bg-rose-500 rounded-full"
-                  style={{ width: `${Math.min(Number(metrics?.bounceRate || 0.15) * 10, 100)}%` }}
+                  style={{ width: `${Math.min(Number(metrics?.bounceRate || 0) * 10, 100)}%` }}
                 />
               </div>
             </div>
@@ -241,7 +223,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Plan Tier Distribution */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl space-y-4">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <PieIcon className="w-4 h-4 text-amber-400" />
@@ -251,7 +233,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-white/5 bg-[#080d19]">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-white/5 ad-inset">
               <div className="flex items-center gap-2.5">
                 <div className="w-3 h-3 rounded-full bg-slate-400" />
                 <div>
@@ -287,7 +269,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Global Relay Speed & SLA */}
-        <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-5 shadow-xl space-y-4">
+        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Zap className="w-4 h-4 text-emerald-400" />
@@ -299,19 +281,19 @@ export default function AdminAnalyticsPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="p-3.5 rounded-xl border border-white/5 bg-[#080d19] text-center">
+            <div className="p-3.5 rounded-xl border border-white/5 ad-inset text-center">
               <p className="text-2xl font-black text-emerald-400 font-mono">18ms</p>
               <p className="text-[10px] font-bold uppercase text-slate-400 mt-1">Median Dispatch</p>
             </div>
-            <div className="p-3.5 rounded-xl border border-white/5 bg-[#080d19] text-center">
+            <div className="p-3.5 rounded-xl border border-white/5 ad-inset text-center">
               <p className="text-2xl font-black text-sky-400 font-mono">100%</p>
               <p className="text-[10px] font-bold uppercase text-slate-400 mt-1">DKIM Sign Rate</p>
             </div>
-            <div className="p-3.5 rounded-xl border border-white/5 bg-[#080d19] text-center">
+            <div className="p-3.5 rounded-xl border border-white/5 ad-inset text-center">
               <p className="text-2xl font-black text-amber-400 font-mono">250/s</p>
               <p className="text-[10px] font-bold uppercase text-slate-400 mt-1">Peak Capacity</p>
             </div>
-            <div className="p-3.5 rounded-xl border border-white/5 bg-[#080d19] text-center">
+            <div className="p-3.5 rounded-xl border border-white/5 ad-inset text-center">
               <p className="text-2xl font-black text-purple-400 font-mono">0</p>
               <p className="text-[10px] font-bold uppercase text-slate-400 mt-1">Relay Queue Lag</p>
             </div>
@@ -320,8 +302,8 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Top Sending Workspaces Table */}
-      <div className="rounded-2xl border border-white/5 bg-[#0d1424] overflow-hidden shadow-2xl">
-        <div className="p-4 border-b border-white/5 flex items-center justify-between bg-[#080d19]">
+      <div className="rounded-2xl border border-white/5 ad-surface overflow-hidden shadow-2xl">
+        <div className="p-4 border-b border-white/5 flex items-center justify-between ad-inset">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <Building2 className="w-4 h-4 text-amber-400" />
             Top Active Workspaces by Volume
@@ -330,8 +312,8 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-white/5 bg-[#080d19] text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <tr>
                 <th className="px-4 py-3">Workspace</th>
                 <th className="px-4 py-3">Plan Tier</th>

@@ -5,15 +5,8 @@ import {
   Megaphone,
   Plus,
   Trash2,
-  CheckCircle2,
   RefreshCw,
-  Bell,
-  AlertTriangle,
-  Info,
-  ShieldAlert,
   Send,
-  Sparkles,
-  Radio
 } from "lucide-react";
 
 export default function AdminBroadcastsPage() {
@@ -97,33 +90,21 @@ export default function AdminBroadcastsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-wider">
-              System Wide Telemetry
-            </span>
-            <span className="text-xs text-slate-500">•</span>
-            <span className="text-xs text-slate-400 font-mono">Live In-App Notifications</span>
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5 mt-1.5">
-            <Megaphone className="w-6 h-6 text-amber-400" />
-            Platform Broadcasts & Announcements
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Publish global notification banners, system maintenance notices, and major update alerts to all customer dashboards.
-          </p>
+          <h1>Broadcasts</h1>
+          <p>Manage announcements shown in customer dashboards.</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchBroadcasts}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d1424] px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 px-4 py-2 text-xs font-black text-slate-950 transition-all shadow-md shadow-amber-500/20 active:scale-95"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 px-4 py-2 text-xs font-black text-slate-950 transition-all shadow-md shadow-blue-500/20 active:scale-95"
           >
             <Plus className="w-4 h-4" />
             New Announcement
@@ -204,7 +185,7 @@ export default function AdminBroadcastsPage() {
             </div>
           ))
         ) : (
-          <div className="rounded-2xl border border-white/5 bg-[#0d1424] p-12 text-center text-slate-500 text-xs">
+          <div className="rounded-2xl border border-white/5 ad-surface p-12 text-center text-slate-500 text-xs">
             No platform broadcasts published yet.
           </div>
         )}
@@ -213,7 +194,7 @@ export default function AdminBroadcastsPage() {
       {/* Create Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0d1424] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 ad-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Megaphone className="w-4 h-4 text-amber-400" />
@@ -236,7 +217,7 @@ export default function AdminBroadcastsPage() {
                   placeholder="e.g. New NYC1 High-Speed SMTP Node Deployed"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white font-bold focus:border-amber-400 focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white font-bold focus:border-blue-400 focus:outline-none transition-colors"
                 />
               </div>
 
@@ -245,7 +226,7 @@ export default function AdminBroadcastsPage() {
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white focus:border-amber-400 focus:outline-none font-semibold transition-colors"
+                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white focus:border-blue-400 focus:outline-none font-semibold transition-colors"
                 >
                   <option value="INFO">Information (Sky Blue)</option>
                   <option value="SUCCESS">Success / Major Feature (Green)</option>
@@ -262,7 +243,7 @@ export default function AdminBroadcastsPage() {
                   placeholder="Details shown to all logged in customer workspaces..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#080d19] px-3.5 py-2 text-white focus:border-amber-400 focus:outline-none resize-none leading-relaxed transition-colors"
+                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white focus:border-blue-400 focus:outline-none resize-none leading-relaxed transition-colors"
                 />
               </div>
 
@@ -277,7 +258,7 @@ export default function AdminBroadcastsPage() {
                 <button
                   type="submit"
                   disabled={publishing}
-                  className="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black transition-all flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 active:scale-95 disabled:opacity-50"
+                  className="w-1/2 py-2.5 rounded-xl ad-action font-black transition-all flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95 disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   {publishing ? "Publishing..." : "Broadcast Live"}
