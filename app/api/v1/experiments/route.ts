@@ -9,28 +9,6 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Check count and seed if empty
-    const count = await prisma.abExperiment.count({
-      where: { workspaceId: auth.workspace.id },
-    });
-
-    if (count === 0) {
-      await prisma.abExperiment.create({
-        data: {
-          workspaceId: auth.workspace.id,
-          title: "Onboarding Welcome Subject Line Optimization",
-          subjectA: "Welcome to Sendport 🚀 — Start dispatching in 60s",
-          subjectB: "Your API Key and Getting Started Guide 🔑",
-          split: 50,
-          status: "ACTIVE",
-          opensA: 42,
-          opensB: 68,
-          clicksA: 19,
-          clicksB: 34,
-        },
-      });
-    }
-
     const experiments = await prisma.abExperiment.findMany({
       where: { workspaceId: auth.workspace.id },
       orderBy: { createdAt: "desc" },
@@ -38,7 +16,16 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       object: "list",
-      data: experiments,
+      // Existing demo rows predate a sample flag. Match the original fixture
+      // without changing stored data or classifying by title alone.
+      data: experiments.map(exp => ({
+        ...exp,
+        isSample: exp.title === "Onboarding Welcome Subject Line Optimization"
+          && exp.subjectA === "Welcome to Sendport 🚀 — Start dispatching in 60s"
+          && exp.subjectB === "Your API Key and Getting Started Guide 🔑"
+          && exp.opensA === 42 && exp.opensB === 68
+          && exp.clicksA === 19 && exp.clicksB === 34,
+      })),
     });
   } catch (error: any) {
     console.error("Experiments GET Error:", error);
