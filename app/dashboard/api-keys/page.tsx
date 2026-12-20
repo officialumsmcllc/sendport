@@ -111,10 +111,8 @@ export default function ApiKeysPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">API Keys</h1>
-          <p className="text-sm text-slate-500">
-            Authenticate REST API requests and SMTP connections using secret tokens.
-          </p>
+          <h1>API keys</h1>
+          <p className="text-sm text-slate-500 mt-1">Create and manage keys for API and SMTP access.</p>
         </div>
         <button
           onClick={() => {
@@ -148,7 +146,7 @@ export default function ApiKeysPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-5 py-3">Name</th>

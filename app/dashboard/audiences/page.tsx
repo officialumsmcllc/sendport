@@ -160,19 +160,32 @@ export default function AudiencesPage() {
   };
 
   const fetchAudiences = async () => {
+    const requested = new URLSearchParams(window.location.search).get("compose");
     try {
       setLoading(true);
       const res = await fetch("/api/v1/audiences");
       const json = await res.json();
-      if (json.data && json.data.length > 0) {
+      if (!res.ok || !Array.isArray(json.data)) throw new Error("Could not load audiences.");
+      const selected = json.data.find((item: Audience) => item.id === requested);
+      if (requested && !selected) showToast("This audience is no longer available.", "error");
+      if (json.data.length > 0) {
         setAudiences(json.data);
-        const activeId = selectedAudience || json.data[0].id;
+        const activeId = selected?.id || selectedAudience || json.data[0].id;
         setSelectedAudience(activeId);
         // Await contacts BEFORE terminating the loading spinner to prevent 0-contact flash
         const cRes = await fetch(`/api/v1/audiences/${activeId}/contacts`);
         const cJson = await cRes.json();
-        if (cJson.data) {
+        if (cRes.ok && Array.isArray(cJson.data)) {
           setContacts(cJson.data);
+          if (selected) {
+            const next = new URL(window.location.href);
+            next.searchParams.delete("compose");
+            window.history.replaceState(window.history.state, "", next);
+            if (cJson.data.some((contact: Contact) => !contact.unsubscribed)) setShowBroadcastModal(true);
+            else showToast("Add subscribed contacts before sending a campaign.", "error");
+          }
+        } else {
+          showToast("Unable to load contacts. Refresh to try again.", "error");
         }
       } else {
         // Create initial default audience if empty
@@ -191,6 +204,7 @@ export default function AudiencesPage() {
         }
       }
     } catch (err) {
+      showToast("Could not load audiences. Refresh to try again.", "error");
       console.error(err);
     } finally {
       setLoading(false);
@@ -638,6 +652,7 @@ export default function AudiencesPage() {
 
   const handleLaunchBroadcast = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (broadcastSending || broadcastProgress?.finished) return;
     if (!selectedAudience || !broadcastSubject.trim() || !broadcastFromEmail.trim() || !broadcastHtml.trim()) {
       showToast("Please provide subject, sender email, and HTML message.", "error");
       return;
@@ -740,12 +755,10 @@ export default function AudiencesPage() {
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Audiences & Contacts</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Manage subscriber lists, custom attributes, CSV bulk imports, and engagement tags.
-          </p>
+          <h1>Audiences</h1>
+          <p className="text-sm text-slate-500 mt-1">Manage contacts, import subscribers and send campaigns.</p>
         </div>
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={handleDownloadSampleCsv}
             title="Download formatted sample template"
@@ -793,7 +806,7 @@ export default function AudiencesPage() {
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
           >
-            <Send className="w-3.5 h-3.5" /> Send Broadcast
+            <Send className="w-3.5 h-3.5" /> Create campaign
           </button>
         </div>
       </div>
@@ -881,17 +894,6 @@ export default function AudiencesPage() {
         {/* Selected audience actions */}
         {activeAudienceObj && (
           <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
-            <button
-              onClick={() => {
-                setBroadcastProgress(null);
-                setShowBroadcastModal(true);
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200/80 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition-colors cursor-pointer"
-              title="Compose and dispatch campaign to this audience"
-            >
-              <Send className="w-3 h-3 text-indigo-600" />
-              <span>Send Campaign</span>
-            </button>
 
             <button
               onClick={() => {
@@ -920,12 +922,12 @@ export default function AudiencesPage() {
 
       {/* SEARCH, STATUS FILTER & EXPORT BAR */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 flex-1">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <div className="relative flex-1 min-w-[min(100%,225px)] max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by email, name, or tag..."
+              aria-label="Search contacts" placeholder="Search by email, name or tag"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20"
@@ -1013,7 +1015,7 @@ export default function AudiencesPage() {
       {/* CONTACTS TABLE */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3 w-10">
@@ -1748,7 +1750,7 @@ export default function AudiencesPage() {
                   <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
                     <Send className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold text-slate-900">Launch Email Broadcast</h3>
+                  <h3 className="text-base font-bold text-slate-900">Compose campaign</h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
                   Send a personalized email campaign directly to all subscribed contacts in this list.
@@ -1794,8 +1796,8 @@ export default function AudiencesPage() {
                   )}
                   <span>
                     {broadcastProgress.finished
-                      ? "Broadcast accepted for background delivery."
-                      : "Dispatching batch emails across high-speed MTA..."}
+                      ? "Campaign accepted. Track progress in Campaigns."
+                      : "Submitting campaign..."}
                   </span>
                 </div>
                 <div className="flex gap-4 text-[11px] font-semibold text-slate-700 pt-1">
@@ -1806,6 +1808,7 @@ export default function AudiencesPage() {
               </div>
             )}
 
+            {broadcastProgress?.finished && <Link href="/dashboard/campaigns" className="ws-button">View campaigns</Link>}
             <form onSubmit={handleLaunchBroadcast} className="space-y-4 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Campaign Subject Line *</label>
@@ -1929,7 +1932,7 @@ export default function AudiencesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={broadcastSending || totalSubscribed === 0}
+                  disabled={broadcastSending || totalSubscribed === 0 || !!broadcastProgress?.finished}
                   className="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {broadcastSending ? (
@@ -1940,7 +1943,7 @@ export default function AudiencesPage() {
                   ) : (
                     <>
                       <Send className="w-3.5 h-3.5" />
-                      <span>Dispatch Campaign ({totalSubscribed})</span>
+                      <span>{broadcastProgress?.finished ? "Accepted" : "Send campaign (" + totalSubscribed + ")"}</span>
                     </>
                   )}
                 </button>

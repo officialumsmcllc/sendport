@@ -118,13 +118,8 @@ export default function InboundPage() {
     <div className="space-y-6">
       {/* HEADER */}
       <div>
-        <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-          <Inbox className="w-6 h-6 text-primary-600" />
-          Inbound Email Routing &amp; Webhook Engine
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Receive incoming emails sent to your domain, automatically parse the payload (text, HTML, attachments), and forward JSON to your webhook.
-        </p>
+        <h1>Inbound routing</h1>
+        <p className="text-sm text-slate-500 mt-1">Forward incoming email and attachments to your webhook.</p>
       </div>
 
       {/* MX INSTRUCTIONS */}

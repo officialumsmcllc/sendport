@@ -150,16 +150,14 @@ export default function LogsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-slate-900">Email Delivery Logs</h1>
+            <h1>Email logs</h1>
             {workspaceName && (
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 Workspace: {workspaceName}
               </span>
             )}
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            Real-time delivery status, DKIM verification, and open/click telemetry strictly isolated for your verified domains.
-          </p>
+          <p className="text-sm text-slate-500 mt-1">Inspect delivery status, opens and clicks for your verified domains.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link
@@ -281,7 +279,7 @@ export default function LogsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-5 py-3">Recipient</th>

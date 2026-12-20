@@ -210,13 +210,8 @@ export default function TemplatesPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <FileCode className="w-6 h-6 text-primary-600" />
-            Email Templates
-          </h1>
-          <p className="text-sm text-slate-500">
-            Database-backed responsive email templates with automated <code className="text-primary-600 font-mono">&#123;&#123;tags&#125;&#125;</code> extraction and 1-click duplication.
-          </p>
+          <h1>Templates</h1>
+          <p className="text-sm text-slate-500 mt-1">Create, edit and duplicate reusable email designs.</p>
         </div>
         <div className="flex items-center gap-2.5">
           <Link

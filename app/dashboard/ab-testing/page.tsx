@@ -140,13 +140,8 @@ export default function AbTestingPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <Split className="w-6 h-6 text-primary-600" />
-            A/B Subject Variant Testing &amp; Winner Optimizer
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Split-test multiple subject lines. Persistent benchmark telemetry with automated winner selection.
-          </p>
+          <h1>A/B testing</h1>
+          <p className="text-sm text-slate-500 mt-1">Compare subject lines and review which version performed best.</p>
         </div>
         <div className="flex items-center gap-2">
           <button

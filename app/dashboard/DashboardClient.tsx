@@ -1,195 +1,111 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Send,
-  CheckCircle2,
-  Mail,
-  Eye,
-  MousePointer,
-  AlertTriangle,
-  ArrowUpRight,
-  ShieldCheck,
-  Globe,
-  Key,
-  Plus,
-  RefreshCw,
-  Sparkles,
-  Check,
-  ChevronRight,
-  Code2,
-  Copy,
-  Zap,
-  ExternalLink,
-  ChevronDown,
-  X,
-} from "lucide-react";
+import { Send, Mail, Eye, MousePointer, AlertTriangle, RefreshCw, Check, Copy,
+  Zap, X, ArrowRight, Globe, KeyRound, Code2, CheckCircle2 } from "lucide-react";
 import type { DashboardInitialData } from "@/lib/data/dashboard-overview";
+import ActivityChart from "./ActivityChart";
 
-export default function DashboardClient({ initialData }: { initialData?: DashboardInitialData | null }) {
-  const safeStats = initialData?.stats || {
-    sent: 0,
-    delivered: 0,
-    deliveredRate: "0%",
-    opened: 0,
-    openRate: "0%",
-    clicked: 0,
-    clickRate: "0%",
-    bounced: 0,
-    bounceRate: "0%",
-    quotaToday: 0,
-    quotaTotal: 100,
-    plan: "STARTER",
-  };
-
+export default function DashboardClient({ initialData }: { initialData: DashboardInitialData }) {
+  const [data, setData] = useState(initialData);
+  const { user, stats, domains, apiKeysCount, recentEmails: recentEvents } = data;
   const [loading, setLoading] = useState(false);
-  const [stats, setStats] = useState(safeStats);
-  const [user, setUser] = useState<any>(initialData?.user || null);
-  const [domains, setDomains] = useState<any[]>(initialData?.domains || []);
-  const [apiKeysCount, setApiKeysCount] = useState<number>(initialData?.apiKeysCount || 0);
-  const [recentEvents, setRecentEvents] = useState<any[]>(initialData?.recentEmails || []);
-  const [lastRefreshed, setLastRefreshed] = useState<string>("");
-
-  // Onboarding Wizard State
-  const [wizardDismissed, setWizardDismissed] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [updated, setUpdated] = useState("");
+  const pending = useRef<AbortController | null>(null);
+  const [wizardDismissed, setWizardDismissed] = useState(true);
+  const wizardKey = "sendport:setup:" + user.id + ":" + data.workspaceId;
   const [codeLang, setCodeLang] = useState<"curl" | "node" | "python" | "php">("curl");
   const [copiedCode, setCopiedCode] = useState(false);
-
-  // Quick Test Dispatch Modal
   const [testModalOpen, setTestModalOpen] = useState(false);
-  const [testTo, setTestTo] = useState(initialData?.user?.email || "");
-  const [testSubject, setTestSubject] = useState("Hello from Sendport! 🚀 Your deliverability is active");
+  const [testTo, setTestTo] = useState(user.email);
+  const [testSubject, setTestSubject] = useState("Test email from Sendport");
   const [sendingTest, setSendingTest] = useState(false);
   const [testFeedback, setTestFeedback] = useState<{ success: boolean; message: string } | null>(null);
+  const sender = domains.find(d => d.status === "VERIFIED");
 
-  // Optimistic client cache initialization
   useEffect(() => {
-    try {
-      const cached = localStorage.getItem("sendport_user");
-      if (cached) {
-        const u = JSON.parse(cached);
-        if (u?.email) {
-          if (!user) setUser(u);
-          if (!testTo) setTestTo(u.email);
-        }
-      }
-    } catch (_) {}
-    fetchDashboardData(true);
-  }, []);
+    try { setWizardDismissed(localStorage.getItem(wizardKey) === "dismissed"); }
+    catch { setWizardDismissed(false); }
+  }, [wizardKey]);
 
-  // Silent Background Poller for real-time live data
-  const fetchDashboardData = async (silent = true) => {
+  const refresh = useCallback(async (manual = false) => {
+    if (pending.current && !manual) return;
+    pending.current?.abort();
+    const control = new AbortController();
+    pending.current = control;
+    if (manual) setLoading(true);
     try {
-      if (!silent) setLoading(true);
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.user) {
-          setUser(data.user);
-          if (!testTo) setTestTo(data.user.email);
-        }
-        if (data.domains) setDomains(data.domains || []);
-        if (data.apiKeysCount !== undefined) setApiKeysCount(data.apiKeysCount);
-
-        if (data.stats) {
-          setStats({
-            sent: (data.stats.delivered || 0) + (data.stats.bounced || 0),
-            delivered: data.stats.delivered || 0,
-            deliveredRate: data.stats.deliveredRate || "0%",
-            opened: data.stats.opened || 0,
-            openRate: data.stats.openRate || "0%",
-            clicked: data.stats.clicked || 0,
-            clickRate: data.stats.clickRate || "0%",
-            bounced: data.stats.bounced || 0,
-            bounceRate: data.stats.bounceRate || "0%",
-            quotaToday: data.stats.usedToday || 0,
-            quotaTotal: data.stats.dailyQuota || 100,
-            plan: data.stats.plan || "STARTER",
-          });
-        }
-        if (data.recentEmails) {
-          setRecentEvents(data.recentEmails || []);
-        }
-        setLastRefreshed(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      const response = await fetch("/api/dashboard/overview", { signal: control.signal, cache: "no-store" });
+      if (response.status === 401) {
+        window.location.assign("/login?redirect=/dashboard");
+        return;
       }
-    } catch (e) {
-      console.error("Dashboard refresh error:", e);
+      if (!response.ok) throw new Error();
+      const next: DashboardInitialData = await response.json();
+      if (control.signal.aborted) return;
+      setData(next);
+      setUpdated(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      setStale(false);
+    } catch {
+      if (!control.signal.aborted) setStale(true);
     } finally {
-      if (!silent) setLoading(false);
+      if (pending.current === control) {
+        pending.current = null;
+        setLoading(false);
+      }
     }
-  };
-
-  // 15-second silent background poller
-  useEffect(() => {
-    const timer = setInterval(() => {
-      fetchDashboardData(true);
-    }, 15000);
-    return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const sync = () => { if (!document.hidden) void refresh(); };
+    if (initialData.unavailable) sync();
+    const timer = setInterval(sync, 15000);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+      pending.current?.abort();
+      pending.current = null;
+    };
+  }, [initialData.unavailable, refresh]);
+
+  const openTest = () => {
+    setTestFeedback(null);
+    if (!testTo) setTestTo(user.email);
+    setTestModalOpen(true);
+  };
 
   const handleQuickSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!testTo) return;
-
+    if (!testTo || !sender || sendingTest) return;
+    setSendingTest(true);
+    setTestFeedback(null);
     try {
-      setSendingTest(true);
-      setTestFeedback(null);
-
-      // Identify verified domain sender or use sandbox test sender
-      const verifiedDomain = (domains || []).find((d) => d?.status?.toUpperCase() === "VERIFIED");
-      const fromEmail = verifiedDomain
-        ? `verify@${verifiedDomain.name}`
-        : `Sendport Demo <hello@getsendport.com>`;
-
       const res = await fetch("/api/v1/emails/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: fromEmail,
+          from: "verify@" + sender.name,
           to: testTo,
           subject: testSubject,
-          html: `<div style="font-family:sans-serif;padding:24px;border:1px solid #e2e8f0;border-radius:12px;background:#ffffff;">
-            <h2 style="color:#0f172a;margin-top:0;">Welcome to High Deliverability with Sendport!</h2>
-            <p style="color:#475569;font-size:14px;line-height:1.6;">
-              Congratulations! Your email dispatch stream is 100% operational. This test message was cryptographically signed with 2048-bit RSA DKIM and delivered via Sendport's ultra-fast Edge MTA.
-            </p>
-            <div style="margin:20px 0;padding:12px;background:#f8fafc;border-radius:8px;font-family:monospace;font-size:12px;color:#0f172a;">
-              Status: DELIVERED | Port: 587 / 465 | Security: TLS 1.3
-            </div>
-            <p style="color:#94a3b8;font-size:12px;margin-bottom:0;">Sendport Technologies Inc.</p>
-          </div>`,
+          html: "<h2>Sendport test email</h2><p>This test was sent from your Sendport workspace. Check the email logs for delivery details.</p>",
         }),
       });
-
       const json = await res.json();
-      if (res.ok) {
-        setTestFeedback({
-          success: true,
-          message: `Email dispatched successfully! Check ${testTo} inbox. (Message ID: ${json.id || json.messageId || "msg_live"})`,
-        });
-        fetchDashboardData(true);
-      } else {
-        setTestFeedback({
-          success: false,
-          message: json.error || "Failed to dispatch test email. Please check your domain configuration.",
-        });
-      }
-    } catch (e: any) {
-      setTestFeedback({ success: false, message: e.message || "Network error sending test email." });
-    } finally {
-      setSendingTest(false);
-    }
+      const id = json.id || json.messageId;
+      setTestFeedback({
+        success: res.ok,
+        message: res.ok ? "Test accepted. Track delivery in Email logs." + (id ? " ID " + id : "") :
+          json.error || "Could not send the test. Check your domain settings.",
+      });
+      if (res.ok) void refresh(true);
+    } catch {
+      setTestFeedback({ success: false, message: "Could not confirm the send. Check the logs before retrying." });
+    } finally { setSendingTest(false); }
   };
 
-  // Check Onboarding Steps Completion
-  const step1 = true;
-  const step2 = (apiKeysCount || 0) > 0;
-  const step3 = (domains || []).some((d) => d?.status === "VERIFIED");
-  const step4 = (stats?.delivered || 0) > 0 || (recentEvents || []).length > 0;
-
-  const completedStepsCount = [step1, step2, step3, step4].filter(Boolean).length;
-  const progressPercent = Math.round((completedStepsCount / 4) * 100);
 
   // Sample code snippets for Quickstart
   const senderDomain = (domains || []).find((d) => d?.status === "VERIFIED")?.name || "yourdomain.com";
@@ -251,233 +167,106 @@ curl_close($ch);
 echo $response;`,
   };
 
-  const copyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const copyCode = async (code: string) => {
+    try { await navigator.clipboard.writeText(code); } catch { return; }
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
+  const metrics = [
+    { label: "Delivered", value: stats.delivered, rate: stats.deliveredRate, Icon: Mail, tone: "blue" },
+    { label: "Opened", value: stats.opened, rate: stats.openRate, Icon: Eye, tone: "purple" },
+    { label: "Clicked", value: stats.clicked, rate: stats.clickRate, Icon: MousePointer, tone: "green" },
+    { label: "Bounced", value: stats.bounced, rate: stats.bounceRate, Icon: AlertTriangle, tone: "orange" },
+  ];
+  const onboarding = !wizardDismissed && !stats.sent && !recentEvents.length;
+  const [domainFilter, setDomainFilter] = useState("");
+  const events = recentEvents.filter(event => !domainFilter || event.domain === domainFilter);
+  const [showMore, setShowMore] = useState(false);
+  const count = (n: number) => n.toLocaleString("en");
+
   return (
-    <div className="space-y-8">
-      {/* PAGE HEADER & LIVE TELEMETRY STATUS */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black tracking-tight text-slate-900">Dashboard Overview</h1>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Telemetry</span>
-              {lastRefreshed && <span className="text-emerald-600 font-normal hidden sm:inline">• {lastRefreshed}</span>}
-            </div>
-          </div>
-          <p className="text-sm text-slate-500 mt-0.5">Live deliverability metrics, sending quota, and recent email events.</p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => fetchDashboardData(false)}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-all cursor-pointer"
-            title="Force immediate telemetry refresh"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loading ? "animate-spin" : ""}`} />
-            <span className="hidden sm:inline">Sync</span>
+    <div className="ws-overview">
+      <div className="ws-heading">
+        <div><h1>Overview</h1><p>Delivery and engagement across your verified domains.</p></div>
+        <div className="flex gap-2 items-center flex-wrap">
+          {updated && !stale && <span className="text-xs text-slate-500 mr-1">Updated {updated}</span>}
+          <button className="ws-button" title="Refresh overview" aria-label="Refresh overview" onClick={() => refresh(true)} disabled={loading}>
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""}/>
           </button>
-          <button
-            onClick={() => {
-              setTestModalOpen(true);
-              setTestFeedback(null);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all active:scale-95 cursor-pointer"
-          >
-            <Zap className="w-3.5 h-3.5" /> 1-Click Test Email
-          </button>
-          <Link
-            href="/dashboard/domains"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
-          >
-            <Globe className="w-3.5 h-3.5 text-primary-600" /> Manage Domains
-          </Link>
-          <Link
-            href="/dashboard/playground"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-slate-800"
-          >
-            <Send className="w-3.5 h-3.5" /> Compose Email
-          </Link>
+          <button className="ws-button" onClick={openTest}><Send size={15}/> Send test email</button>
         </div>
       </div>
-
-      {/* 🚀 60-SECOND DEVELOPER ONBOARDING & ACTIVATION WIZARD */}
-      {!wizardDismissed && (
-        <div className="rounded-3xl border border-primary-200/90 bg-gradient-to-br from-primary-50/40 via-white to-slate-50 p-6 sm:p-7 shadow-sm relative overflow-hidden">
-          {/* Header & Progress */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="flex h-2.5 w-2.5 rounded-full bg-primary-600 animate-pulse" />
-                <h3 className="text-base font-black text-slate-900">
-                  60-Second Developer Quickstart
-                </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-primary-50 text-primary-700 border border-primary-200">
-                  {completedStepsCount} of 4 Complete ({progressPercent}%)
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Complete these 4 rapid steps to unlock high-deliverability production dispatch.
-              </p>
+      {(stale || data.unavailable) && <p className="ws-warning" role="alert">
+        {data.unavailable ? "Workspace data is unavailable. Try refreshing." : "Refresh failed. Showing the last available numbers."}
+      </p>}
+      {!data.unavailable && <>
+        {onboarding && <section className="ws-card ws-setup">
+          <div className="ws-row"><h2>Set up your first email</h2>
+            <button aria-label="Dismiss setup" onClick={() => {
+              setWizardDismissed(true);
+              try { localStorage.setItem(wizardKey, "dismissed"); } catch {}
+            }}><X size={17}/></button>
+          </div>
+          <div className="ws-steps">
+            <Link href="/dashboard/domains">{sender ? <CheckCircle2 size={17}/> : <Globe size={17}/>}{sender ? "Domain verified" : "Verify a domain"}</Link>
+            <Link href="/dashboard/api-keys">{apiKeysCount ? <CheckCircle2 size={17}/> : <KeyRound size={17}/>}{apiKeysCount ? "API key created" : "Create an API key"}</Link>
+            <button onClick={openTest}><Send size={16}/> Send a test</button>
+          </div>
+        </section>}
+        <div className="ws-stats">
+          {metrics.map(({label, value, rate, Icon, tone}) => <section className="ws-card" key={label}>
+            <div className="ws-stat-label"><span data-tone={tone}><Icon size={17}/></span>{label}</div>
+            <div className="ws-row mt-3"><strong>{count(value)}</strong><span title="Share of all logged messages">{stats.sent ? rate : "—"}</span></div>
+          </section>)}
+        </div>
+        <div className="ws-columns">
+          <ActivityChart activity={data.activity}/>
+          <section className="ws-card ws-access">
+            <div className="ws-row"><h2>Daily sending limit</h2><Link href="/dashboard/billing">Billing <ArrowRight size={14}/></Link></div>
+            <div className="mt-4"><strong>{count(stats.quotaToday)}</strong> / {count(stats.quotaTotal)} emails</div>
+            <progress aria-label="Daily sending quota" max={Math.max(1,stats.quotaTotal)} value={Math.min(stats.quotaToday,stats.quotaTotal)}/>
+            <p className="text-xs text-slate-500">{count(Math.max(0, stats.quotaTotal - stats.quotaToday))} remaining · Resets at midnight UTC</p>
+            <div className="ws-shortcuts">
+              <Link href="/dashboard/domains"><Globe size={16}/> Domains<span>{domains.filter(d => d.status === "VERIFIED").length} verified</span><ArrowRight size={14}/></Link>
+              <Link href="/dashboard/api-keys"><KeyRound size={16}/> API keys<span>{apiKeysCount}</span><ArrowRight size={14}/></Link>
+              <Link href="/dashboard/playground"><Code2 size={16}/> API playground<ArrowRight size={14}/></Link>
             </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-36 sm:w-48 bg-slate-200 rounded-full h-2.5 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-primary-600 to-emerald-500 h-2.5 rounded-full transition-all duration-500"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-              <button
-                onClick={() => setWizardDismissed(true)}
-                className="text-xs text-slate-400 hover:text-slate-600 font-semibold cursor-pointer"
-              >
-                Dismiss
-              </button>
+          </section>
+        </div>
+        <section className="ws-card">
+          <div className="ws-row ws-title"><h2>Recent emails</h2>
+            <div className="flex gap-3 flex-wrap items-center">
+              {domains.length > 0 && <select aria-label="Filter recent emails by domain" value={domainFilter} onChange={e => setDomainFilter(e.target.value)}>
+                <option value="">All domains</option>
+                {domains.map(d => <option key={d.id} value={d.name}>{d.name}</option>)}
+              </select>}
+              <Link href="/dashboard/logs">View logs <ArrowRight size={14}/></Link>
             </div>
           </div>
-
-          {/* 4 Interactive Step Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5">
-            {/* Step 1: Claim Free Quota */}
-            <div className={`p-4 rounded-2xl border transition-all ${
-              step1 ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200"
-            }`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 1</span>
-                {step1 ? (
-                  <span className="p-1 rounded-full bg-emerald-100 text-emerald-600">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  </span>
-                ) : (
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-300" />
-                )}
-              </div>
-              <h4 className="text-xs font-bold text-slate-900">Free Tier Activated</h4>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Starter tier provides 100 high-speed transactional emails daily.
-              </p>
-              <div className="mt-3 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                <Check className="w-3.5 h-3.5" /> 100/day active
-              </div>
+          {!events.length ? <div className="ws-empty"><Mail size={24}/>{domainFilter ? "No recent messages for this domain." : "No email activity yet."}
+            <button className="ws-button" onClick={openTest}>Send test email</button>
+          </div> : <>
+            <div className="overflow-x-auto">
+              <table className="ws-table"><thead><tr><th>Recipient</th><th>Subject</th><th>Status</th><th>Domain</th><th>DKIM</th><th>Time</th></tr></thead>
+                <tbody>{events.slice(0, showMore ? events.length : 6).map(evt => <tr key={evt.id}>
+                  <td title={evt.to}>{evt.to}</td><td title={evt.subject}>{evt.subject}</td>
+                  <td><span className="ws-status" data-status={evt.status}>{evt.status.toLowerCase()}</span></td>
+                  <td>{evt.domain}</td><td>{evt.dkim ? "Signed" : "Unsigned"}</td><td>{evt.date} · {evt.time}</td>
+                </tr>)}</tbody>
+              </table>
             </div>
+            {events.length > 6 && <button className="ws-expand" onClick={() => setShowMore(!showMore)}>{showMore ? "Show less" : "Show all " + events.length + " recent messages"}</button>}
+          </>}
+        </section>
+      </>}
+      <details className="ws-card ws-code">
+        <summary>API code examples</summary>
 
-            {/* Step 2: Create API Key */}
-            <div className={`p-4 rounded-2xl border transition-all ${
-              step2 ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200 hover:border-primary-300"
-            }`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 2</span>
-                {step2 ? (
-                  <span className="p-1 rounded-full bg-emerald-100 text-emerald-600">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  </span>
-                ) : (
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-300" />
-                )}
-              </div>
-              <h4 className="text-xs font-bold text-slate-900">Generate API Key</h4>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Authenticate your app securely using SHA-256 encrypted bearer keys.
-              </p>
-              <div className="mt-3">
-                {step2 ? (
-                  <span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                    <Check className="w-3.5 h-3.5" /> Key Created
-                  </span>
-                ) : (
-                  <Link
-                    href="/dashboard/api-keys"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700"
-                  >
-                    Create Key <ArrowUpRight className="w-3 h-3" />
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Step 3: Verify Custom Domain */}
-            <div className={`p-4 rounded-2xl border transition-all ${
-              step3 ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200 hover:border-primary-300"
-            }`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 3</span>
-                {step3 ? (
-                  <span className="p-1 rounded-full bg-emerald-100 text-emerald-600">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  </span>
-                ) : (
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-300" />
-                )}
-              </div>
-              <h4 className="text-xs font-bold text-slate-900">Add & Verify Domain</h4>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Configure DKIM, SPF, & DMARC for 99.8% inbox placement.
-              </p>
-              <div className="mt-3">
-                {step3 ? (
-                  <span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                    <Check className="w-3.5 h-3.5" /> Domain Verified
-                  </span>
-                ) : (
-                  <Link
-                    href="/dashboard/domains"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700"
-                  >
-                    Add Domain <ArrowUpRight className="w-3 h-3" />
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Step 4: Dispatch First Email */}
-            <div className={`p-4 rounded-2xl border transition-all ${
-              step4 ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200 hover:border-primary-300"
-            }`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 4</span>
-                {step4 ? (
-                  <span className="p-1 rounded-full bg-emerald-100 text-emerald-600">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  </span>
-                ) : (
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-300" />
-                )}
-              </div>
-              <h4 className="text-xs font-bold text-slate-900">Send First Email</h4>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Dispatch via 1-click modal, REST API, or SMTP relay.
-              </p>
-              <div className="mt-3">
-                {step4 ? (
-                  <span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                    <Check className="w-3.5 h-3.5" /> Sent & Delivered
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => {
-                      setTestModalOpen(true);
-                      setTestFeedback(null);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700 cursor-pointer"
-                  >
-                    Send Test Now <ArrowUpRight className="w-3 h-3" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Quickstart Code Snippet Embed */}
           <div className="mt-5 pt-4 border-t border-slate-200/80">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <Code2 className="w-4 h-4 text-primary-600" /> Instant Code Snippet:
+                <Code2 className="w-4 h-4 text-primary-600" /> Example
               </span>
               <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
                 {(["curl", "node", "python", "php"] as const).map((lang) => (
@@ -509,221 +298,10 @@ echo $response;`,
               </pre>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* METRIC OVERVIEW CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Delivered Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Delivered</span>
-            <span className="rounded-md bg-emerald-50 p-1.5 text-emerald-600 border border-emerald-100">
-              <CheckCircle2 className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{stats?.delivered ?? 0}</span>
-            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-              {stats?.deliveredRate ?? "0%"}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-2">100% 2048-bit RSA DKIM signed</p>
-        </div>
-
-        {/* Opens Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Unique Opens</span>
-            <span className="rounded-md bg-blue-50 p-1.5 text-blue-600 border border-blue-100">
-              <Eye className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{stats?.opened ?? 0}</span>
-            <span className="text-xs font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">
-              {stats?.openRate ?? "0%"}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-2">Tracked via 1x1 transparent pixel</p>
-        </div>
-
-        {/* Clicks Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Link Clicks</span>
-            <span className="rounded-md bg-purple-50 p-1.5 text-purple-600 border border-purple-100">
-              <MousePointer className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{stats?.clicked ?? 0}</span>
-            <span className="text-xs font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded">
-              {stats?.clickRate ?? "0%"}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-2">HMAC-signed click proxy redirects</p>
-        </div>
-
-        {/* Bounces Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Bounces</span>
-            <span className="rounded-md bg-amber-50 p-1.5 text-amber-600 border border-amber-100">
-              <AlertTriangle className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{stats?.bounced ?? 0}</span>
-            <span className="text-xs font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
-              {stats?.bounceRate ?? "0%"}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-2">Target &lt; 2.0% bounce threshold</p>
-        </div>
-      </div>
-
-      {/* DAILY SENDING CAPACITY GAUGE CARD */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-card">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-black text-slate-900">24-Hour Sending Quota</h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-primary-100 text-primary-800">
-                {stats?.plan || "STARTER"} TIER
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Used {(stats?.quotaToday ?? 0).toLocaleString()} of {(stats?.quotaTotal ?? 100).toLocaleString()} emails today. Quota resets daily at 00:00 UTC.
-            </p>
-          </div>
-          <Link
-            href="/dashboard/billing"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Upgrade Capacity
-          </Link>
-        </div>
-        <div className="mt-4">
-          <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                (stats?.quotaToday ?? 0) >= (stats?.quotaTotal || 100) * 0.9
-                  ? "bg-rose-500"
-                  : (stats?.quotaToday ?? 0) >= (stats?.quotaTotal || 100) * 0.75
-                  ? "bg-amber-500"
-                  : "bg-primary-600"
-              }`}
-              style={{
-                width: `${Math.min(100, Math.round(((stats?.quotaToday ?? 0) / (stats?.quotaTotal || 100)) * 100))}%`,
-              }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-xs text-slate-400 mt-2 font-mono">
-            <span>{Math.round(((stats?.quotaToday ?? 0) / (stats?.quotaTotal || 100)) * 100)}% Consumed</span>
-            <span>{Math.max(0, (stats?.quotaTotal ?? 100) - (stats?.quotaToday ?? 0)).toLocaleString()} Remaining</span>
-          </div>
-        </div>
-      </div>
-
-      {/* RECENT OUTBOUND EMAIL LOGS STREAM */}
-      <div className="rounded-3xl border border-slate-200 bg-white shadow-card overflow-hidden">
-        <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-slate-900">Live Email Activity</h2>
-            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          </div>
-          <Link
-            href="/dashboard/logs"
-            className="text-xs font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1"
-          >
-            View All Logs <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {(recentEvents || []).length === 0 ? (
-          <div className="p-12 text-center text-slate-500 space-y-3">
-            <Mail className="w-10 h-10 mx-auto text-slate-300" />
-            <h3 className="text-sm font-bold text-slate-800">No Email Activity Recorded Yet</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Your transactional email stream is ready. Send your first test email or generate an API key to start delivering emails.
-            </p>
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <button
-                onClick={() => {
-                  setTestModalOpen(true);
-                  setTestFeedback(null);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5" /> 1-Click Test Email
-              </button>
-              <Link
-                href="/dashboard/api-keys"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
-              >
-                <Key className="w-3.5 h-3.5" /> Generate API Key
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600">
-              <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th className="px-6 py-3.5">Recipient</th>
-                  <th className="px-6 py-3.5">Domain</th>
-                  <th className="px-6 py-3.5">Subject</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5">DKIM</th>
-                  <th className="px-6 py-3.5 text-right">Time</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(recentEvents || []).map((evt) => (
-                  <tr key={evt.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-6 py-4 font-semibold text-slate-900">{evt.to}</td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-mono text-slate-700 border border-slate-200">
-                        <Globe className="w-3 h-3 text-slate-500" />
-                        {evt.domain || "custom"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-slate-600 max-w-xs truncate">{evt.subject}</td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          evt.status === "CLICKED"
-                            ? "bg-purple-50 text-purple-700 border border-purple-200"
-                            : evt.status === "OPENED"
-                            ? "bg-blue-50 text-blue-700 border border-blue-200"
-                            : evt.status === "DELIVERED"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-rose-50 text-rose-700 border border-rose-200"
-                        }`}
-                      >
-                        {evt.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-                        <ShieldCheck className="w-3.5 h-3.5" /> 2048-bit
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right text-xs text-slate-400 font-mono" suppressHydrationWarning>
-                      {evt.time}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* ⚡ 1-CLICK INTERACTIVE TEST DISPATCH MODAL */}
+      </details>
       {testModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+        <dialog aria-label="Send test email" className="ws-dialog" ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setTestModalOpen(false)}>
           <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -731,12 +309,12 @@ echo $response;`,
                   <Zap className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900">Send 1-Click Verification Test</h3>
-                  <p className="text-xs text-slate-500">Test live inbox delivery in 5 seconds.</p>
+                  <h3 className="text-base font-black text-slate-900">Send test email</h3>
+                  <p className="text-xs text-slate-500">Send a message from your verified domain.</p>
                 </div>
               </div>
               <button
-                onClick={() => setTestModalOpen(false)}
+                aria-label="Close test email" onClick={() => setTestModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 text-xs font-bold"
               >
                 <X className="w-4 h-4" />
@@ -758,10 +336,10 @@ echo $response;`,
             <form onSubmit={handleQuickSend} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Recipient Email (Your Inbox):
+                  Recipient email
                 </label>
                 <input
-                  type="email"
+                  type="email" aria-label="Recipient email"
                   required
                   value={testTo}
                   onChange={(e) => setTestTo(e.target.value)}
@@ -771,9 +349,9 @@ echo $response;`,
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Subject Line:</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Subject</label>
                 <input
-                  type="text"
+                  type="text" aria-label="Subject"
                   required
                   value={testSubject}
                   onChange={(e) => setTestSubject(e.target.value)}
@@ -781,7 +359,7 @@ echo $response;`,
                 />
               </div>
 
-              {!(domains || []).some((d) => d?.status === "VERIFIED") && (
+              {!sender && (
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -797,13 +375,10 @@ echo $response;`,
               )}
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-[11px] leading-relaxed">
-                <strong>Sender:</strong>{" "}
+                <strong>Sender</strong>{" "}
                 <span className="font-mono text-slate-800 font-bold">
-                  {(domains || []).find((d) => d?.status === "VERIFIED")
-                    ? `verify@${(domains || []).find((d) => d?.status === "VERIFIED").name}`
-                    : "Pending Domain Verification"}
+                  {sender ? "verify@" + sender.name : "Pending domain verification"}
                 </span>{" "}
-                {(domains || []).some((d) => d?.status === "VERIFIED") && "(2048-bit RSA DKIM Authenticated)"}
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-2.5">
@@ -816,17 +391,17 @@ echo $response;`,
                 </button>
                 <button
                   type="submit"
-                  disabled={sendingTest || !(domains || []).some((d) => d?.status === "VERIFIED")}
+                  disabled={sendingTest || !sender}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-extrabold shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                  title={!(domains || []).some((d) => d?.status === "VERIFIED") ? "Please verify your custom domain in Domains first" : ""}
+                  title={!sender ? "Verify a domain first" : ""}
                 >
                   {sendingTest ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-                  <span>{sendingTest ? "Sending Live..." : "Send Test Now"}</span>
+                  <span>{sendingTest ? "Sending..." : "Send test"}</span>
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

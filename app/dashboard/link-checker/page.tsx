@@ -36,10 +36,8 @@ export default function LinkCheckerPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Pre-Flight Link & URL Scanner</h1>
-          <p className="text-sm text-slate-500">
-            Catch broken, missing, insecure HTTP, and placeholder links before you send a broadcast or publish a template.
-          </p>
+          <h1>Link checker</h1>
+          <p className="text-sm text-slate-500 mt-1">Find broken, insecure or missing links before sending.</p>
         </div>
         <button
           onClick={handleScan}
@@ -113,7 +111,7 @@ export default function LinkCheckerPage() {
 
           {/* Table of Findings */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-2.5">Status</th>

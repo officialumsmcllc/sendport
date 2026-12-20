@@ -109,13 +109,8 @@ export default function SecurityDashboardPage() {
       )}
 
       <div>
-        <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-          <Lock className="w-6 h-6 text-primary-600" />
-          Two-Factor Authentication &amp; Audit Trail
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Manage hardware TOTP authenticator devices and review security audit logs backed by PostgreSQL.
-        </p>
+        <h1>Security</h1>
+        <p className="text-sm text-slate-500 mt-1">Manage two-factor authentication and review account activity.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

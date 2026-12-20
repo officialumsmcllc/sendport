@@ -372,7 +372,7 @@ export default function DomainsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-black text-slate-900">Domains & DNS Records</h1>
+            <h1>Domains</h1>
             <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
               {domains.length} / {planInfo.limit >= 999 ? "∞" : planInfo.limit} Domains Connected
               {planInfo.plan === "STARTER" && <span className="text-slate-400 font-normal ml-0.5">(Free Plan)</span>}
@@ -386,9 +386,7 @@ export default function DomainsPage() {
               </Link>
             )}
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            Configure custom domains with 2048-bit RSA DKIM keys, SPF authentication, and DMARC alignment.
-          </p>
+          <p className="text-sm text-slate-500 mt-1">Verify your sending domains and manage DKIM, SPF and DMARC records.</p>
         </div>
         <div className="flex items-center gap-2.5">
           <button
@@ -446,7 +444,7 @@ export default function DomainsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-5 py-3">Domain</th>
