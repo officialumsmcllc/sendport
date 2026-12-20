@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/db/prisma";
 
 export interface DashboardInitialData {
+  workspaceId?: string;
+  activity: { day: string; total: number; delivered: number; bounced: number }[];
+  unavailable?: boolean;
   user: {
     id: string;
     email: string;
@@ -47,6 +50,8 @@ export function defaultDashboardData(
 ): DashboardInitialData {
   return {
     user,
+    unavailable: true,
+    activity: [],
     domains: [],
     apiKeysCount: 0,
     stats: {
@@ -76,38 +81,20 @@ export async function getDashboardOverviewData(
   user: { id: string; email: string; name?: string | null; role: string }
 ): Promise<DashboardInitialData> {
   try {
-    const startOfToday = new Date();
-    startOfToday.setUTCHours(0, 0, 0, 0);
+    const logWhere = { workspaceId, domain: { workspaceId, status: "VERIFIED" } };
+    const start = new Date();
+    start.setUTCHours(0, 0, 0, 0);
+    const today = new Date(start);
+    start.setUTCDate(start.getUTCDate() - 29);
 
-    const userMemberships = await prisma.workspaceMember.findMany({
-      where: { userId: user.id },
-      select: { workspaceId: true },
-    }).catch(() => []);
-
-    const userWorkspaceIds = userMemberships.map((m: any) => m.workspaceId);
-    const allWorkspaceIds = Array.from(new Set([workspaceId, ...userWorkspaceIds].filter(Boolean)));
-
-    const logWhere = {
-      OR: [
-        { workspaceId: { in: allWorkspaceIds } },
-        { domain: { userId: user.id } },
-      ],
-    };
-
-    const [workspace, domains, apiKeysCount, total, delivered, opened, clicked, bounced, todayCount, logs] =
+    const [workspace, domains, apiKeysCount, total, delivered, opened, clicked, bounced, todayCount, logs, daily] =
       await Promise.all([
         prisma.workspace.findUnique({
           where: { id: workspaceId },
           select: { dailyQuota: true, usedToday: true, plan: true },
-        }).catch(() => null),
+        }),
         prisma.domain.findMany({
-          where: {
-            OR: [
-              { workspaceId: { in: allWorkspaceIds } },
-              { userId: user.id },
-              { user: { email: user.email } },
-            ],
-          },
+          where: { workspaceId },
           orderBy: { createdAt: "desc" },
           select: {
             id: true,
@@ -115,21 +102,20 @@ export async function getDashboardOverviewData(
             status: true,
             verifiedAt: true,
           },
-        }).catch(() => []),
+        }),
         prisma.apiKey.count({
-          where: {
-            OR: [
-              { workspaceId: { in: allWorkspaceIds } },
-              { userId: user.id },
-            ],
-          },
-        }).catch(() => 0),
-        prisma.emailLog.count({ where: logWhere }).catch(() => 0),
-        prisma.emailLog.count({ where: { ...logWhere, status: "DELIVERED" } }).catch(() => 0),
-        prisma.emailLog.count({ where: { ...logWhere, status: "OPENED" } }).catch(() => 0),
-        prisma.emailLog.count({ where: { ...logWhere, status: "CLICKED" } }).catch(() => 0),
-        prisma.emailLog.count({ where: { ...logWhere, status: "BOUNCED" } }).catch(() => 0),
-        prisma.emailLog.count({ where: { workspaceId: { in: allWorkspaceIds }, createdAt: { gte: startOfToday } } }).catch(() => 0),
+          where: { workspaceId },
+        }),
+        prisma.emailLog.count({ where: logWhere }),
+        prisma.emailLog.count({ where: { ...logWhere, status: "DELIVERED" } }),
+        prisma.emailLog.count({ where: { ...logWhere, status: "OPENED" } }),
+        prisma.emailLog.count({ where: { ...logWhere, status: "CLICKED" } }),
+        prisma.emailLog.count({ where: { ...logWhere, status: "BOUNCED" } }),
+        // Match the account-wide daily quota displayed by /api/auth/me.
+        prisma.emailLog.count({ where: {
+          createdAt: { gte: today },
+          OR: [{ workspaceId }, { workspace: { members: { some: { userId: user.id } } } }],
+        } }),
         prisma.emailLog.findMany({
           where: logWhere,
           take: 50,
@@ -151,8 +137,24 @@ export async function getDashboardOverviewData(
               },
             },
           },
-        }).catch(() => []),
+        }),
+        prisma.$queryRaw<DashboardInitialData["activity"]>`
+          SELECT to_char(e."createdAt", 'YYYY-MM-DD') AS day,
+                 count(*)::int AS total,
+                 (count(*) FILTER (WHERE e.status IN ('DELIVERED','OPENED','CLICKED')))::int AS delivered,
+                 (count(*) FILTER (WHERE e.status = 'BOUNCED'))::int AS bounced
+          FROM "EmailLog" e JOIN "Domain" d ON d.id = e."domainId"
+          WHERE e."workspaceId" = ${workspaceId} AND d."workspaceId" = ${workspaceId}
+            AND d.status = 'VERIFIED' AND e."createdAt" >= ${start}
+          GROUP BY 1
+        `,
       ]);
+
+    if (!workspace) return defaultDashboardData(user);
+    const activity = Array.from({ length: 30 }, (_, index) => {
+      const day = new Date(start.getTime() + index * 86400000).toISOString().slice(0, 10);
+      return daily.find(row => row.day === day) ?? { day, total: 0, delivered: 0, bounced: 0 };
+    });
 
     const recentEmails = (logs || []).map((l: any) => ({
       id: l.id,
@@ -171,7 +173,7 @@ export async function getDashboardOverviewData(
     const totalOpened = opened + clicked;
 
     const stats = {
-      sent: totalDelivered + bounced,
+      sent: total,
       delivered: totalDelivered,
       deliveredRate: total > 0 ? `${Math.round((totalDelivered / total) * 100)}%` : "0%",
       opened: totalOpened,
@@ -181,11 +183,13 @@ export async function getDashboardOverviewData(
       bounced,
       bounceRate: total > 0 ? `${Math.round((bounced / total) * 100)}%` : "0%",
       quotaToday: todayCount,
-      quotaTotal: workspace?.dailyQuota || 100,
+      quotaTotal: workspace.dailyQuota,
       plan: workspace?.plan || "STARTER",
     };
 
     return {
+      workspaceId,
+      activity,
       user,
       domains: domains || [],
       apiKeysCount,

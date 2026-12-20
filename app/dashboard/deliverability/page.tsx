@@ -278,11 +278,9 @@ export default function DeliverabilityPage() {
             <span className="p-1.5 rounded-lg bg-primary-100 text-primary-700">
               <ShieldCheck className="w-5 h-5" />
             </span>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Deliverability & Warmup Engine</h1>
+            <h1>Deliverability</h1>
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            Real-time DNS diagnostic, automated 30-day warmup tracker, and interactive spam score analyzer.
-          </p>
+          <p className="text-sm text-slate-500 mt-1">Check DNS records and follow your domain warmup schedule.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -768,7 +766,7 @@ export default function DeliverabilityPage() {
 
         {/* PROGRESSION SCHEDULE TABLE */}
         <div className="overflow-x-auto rounded-2xl border border-slate-200">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
               <tr>
                 <th className="px-5 py-3">Warmup Stage</th>

@@ -91,16 +91,8 @@ export default function EmailVerifierPage() {
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 mb-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            Zero-Send Pre-Flight Deliverability Guard
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Mailbox & Bounce Verifier
-          </h1>
-          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
-            Execute real-time Port 25 SMTP handshakes to verify whether a recipient address actually exists on Google, Microsoft, Yahoo, or corporate servers — <strong>without sending any email</strong>.
-          </p>
+          <h1>Email verifier</h1>
+          <p className="text-sm text-slate-500 mt-1">Check recipient addresses before you send. Results depend on the receiving server.</p>
         </div>
 
         <div className="flex items-center gap-3">

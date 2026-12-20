@@ -85,10 +85,8 @@ export default function SuppressionsPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Suppression List</h1>
-          <p className="text-sm text-slate-500">
-            Automatically prevents repeated sending to hard-bounced addresses, spam complainants, and unsubscribed recipients.
-          </p>
+          <h1>Suppressions</h1>
+          <p className="text-sm text-slate-500 mt-1">Review addresses excluded after bounces, complaints or unsubscribes.</p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
@@ -132,7 +130,7 @@ export default function SuppressionsPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-3">Suppressed Email</th>

@@ -293,13 +293,8 @@ print(response.status_code, response.json())`;
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
-            <Send className="w-6 h-6 text-primary-600" />
-            API Playground
-          </h1>
-          <p className="text-sm text-slate-500">
-            Dispatch real test emails, experiment with HTML templates, and inspect raw HTTP API responses in sub-10ms.
-          </p>
+          <h1>API playground</h1>
+          <p className="text-sm text-slate-500 mt-1">Send a real email and inspect the API request and response.</p>
         </div>
 
         {/* AUTH SELECTOR */}
@@ -312,9 +307,9 @@ print(response.status_code, response.json())`;
           <select
             value={selectedKey}
             onChange={(e) => setSelectedKey(e.target.value)}
-            className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-mono font-medium text-slate-800 shadow-sm outline-none focus:ring-2 focus:ring-primary-500"
+            aria-label="Authentication" className="min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-mono font-medium text-slate-800 shadow-sm outline-none focus:ring-2 focus:ring-primary-500"
           >
-            <option value="session">⚡ Active Dashboard Session (Automatic)</option>
+            <option value="session">Dashboard session</option>
             {apiKeys.map((k) => (
               <option key={k.id} value={k.token || k.keyPrefix}>
                 🔑 {k.name} ({k.keyPrefix})
@@ -338,14 +333,14 @@ print(response.status_code, response.json())`;
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* COMPOSE PANEL (7 COLS) */}
         <div className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-card space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="ws-send-tabs flex flex-wrap gap-2 items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              Email Payload Builder
+              Compose email
             </h3>
 
             {/* PRESET TEMPLATE SELECTOR */}
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {EMAIL_TEMPLATES.map((t) => (
                 <button
                   key={t.id}
@@ -472,11 +467,11 @@ print(response.status_code, response.json())`;
         <div className="lg:col-span-6 rounded-2xl border border-slate-800 bg-slate-950 p-6 shadow-card flex flex-col justify-between text-white font-mono">
           <div>
             {/* TABS */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4 text-xs">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap gap-2 items-center justify-between pb-3 border-b border-slate-800 mb-4 text-xs">
+              <div className="flex items-center flex-wrap gap-2">
                 <button
                   onClick={() => setActiveTab("response")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                     activeTab === "response"
                       ? "bg-slate-800 text-emerald-400 border border-slate-700"
                       : "text-slate-400 hover:text-slate-200"
@@ -487,7 +482,7 @@ print(response.status_code, response.json())`;
                 </button>
                 <button
                   onClick={() => setActiveTab("curl")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                     activeTab === "curl"
                       ? "bg-slate-800 text-blue-400 border border-slate-700"
                       : "text-slate-400 hover:text-slate-200"
@@ -497,7 +492,7 @@ print(response.status_code, response.json())`;
                 </button>
                 <button
                   onClick={() => setActiveTab("nodejs")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                     activeTab === "nodejs"
                       ? "bg-slate-800 text-amber-400 border border-slate-700"
                       : "text-slate-400 hover:text-slate-200"
@@ -507,7 +502,7 @@ print(response.status_code, response.json())`;
                 </button>
                 <button
                   onClick={() => setActiveTab("python")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                     activeTab === "python"
                       ? "bg-slate-800 text-cyan-400 border border-slate-700"
                       : "text-slate-400 hover:text-slate-200"

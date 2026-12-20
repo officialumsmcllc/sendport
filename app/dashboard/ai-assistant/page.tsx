@@ -99,13 +99,8 @@ export default function AiAssistantPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-primary-600" />
-            AI Spam Score & Deliverability Heuristic Analyzer
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Real-time ISP spam barrier diagnostic against SpamAssassin 4.x, Google Workspace, Yahoo Postmaster, and Outlook filters.
-          </p>
+          <h1>Spam cleaner</h1>
+          <p className="text-sm text-slate-500 mt-1">Check email content for spam signals and review suggested edits.</p>
         </div>
         <button
           onClick={runAnalysis}

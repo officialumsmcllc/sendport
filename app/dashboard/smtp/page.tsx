@@ -25,10 +25,8 @@ export default function SmtpPage() {
     <div className="space-y-6">
       {/* HEADER */}
       <div>
-        <h1 className="text-2xl font-black text-slate-900">SMTP Relay Credentials</h1>
-        <p className="text-sm text-slate-500">
-          Connect Sendport with WordPress, WooCommerce, Laravel, Ghost, or any application using standard SMTP.
-        </p>
+        <h1>SMTP credentials</h1>
+        <p className="text-sm text-slate-500 mt-1">Connect an app, website or email client to Sendport.</p>
       </div>
 
       {/* CREDENTIALS CARD */}

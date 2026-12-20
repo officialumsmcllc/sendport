@@ -310,10 +310,8 @@ function BillingContent() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Billing & Subscriptions</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Manage your daily email sending quota, view your current active tier, and upgrade anytime.
-          </p>
+          <h1>Billing</h1>
+          <p className="text-sm text-slate-500 mt-1">Review your plan, sending limits and payment history.</p>
         </div>
 
         {/* Currency Switcher */}

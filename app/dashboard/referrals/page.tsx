@@ -181,22 +181,9 @@ export default function ReferralsPage() {
       )}
 
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-50/70 via-white to-primary-50/50 p-8 text-slate-900 shadow-sm border border-indigo-100">
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary-100/80 px-3 py-1 text-xs font-semibold text-primary-700 border border-primary-200">
-            <Sparkles className="w-3.5 h-3.5 text-primary-600" />
-            <span>Sendport Partner & Affiliate Program</span>
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-slate-900">
-            Earn <span className="text-primary-600">20% Recurring</span> Lifetime Commission
-          </h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Invite fellow developers, SaaS founders, or agencies to Sendport. You earn 20% of their subscription every single month as long as they stay subscribed.
-          </p>
-        </div>
-
-        {/* Decorative background glow */}
-        <div className="absolute -right-10 -bottom-10 w-96 h-96 bg-primary-200/20 rounded-full blur-3xl pointer-events-none" />
+      <div>
+          <h1>Referrals</h1>
+          <p className="text-sm text-slate-500 mt-1">Invite people to Sendport and track your 20% recurring commission.</p>
       </div>
 
       {/* 4 KPI Cards */}
@@ -350,7 +337,7 @@ export default function ReferralsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/75 text-slate-500 font-bold border-b border-slate-100">
                 <tr>
                   <th className="py-3 px-6">User / Referral</th>
