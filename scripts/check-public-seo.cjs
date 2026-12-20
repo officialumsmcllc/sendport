@@ -6,6 +6,13 @@ const path = require("node:path");
 const root = ".next/server/app";
 const origin = "https://getsendport.com";
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
+function checkPreview(file) {
+  const image = fs.readFileSync(path.join(root, file));
+  assert.equal(image.toString("ascii", 1, 4), "PNG", file);
+  assert.equal(image.readUInt32BE(16), 1200, file);
+  assert.equal(image.readUInt32BE(20), 630, file);
+}
+checkPreview("opengraph-image.body");
 const sitemap = read("sitemap.xml.body");
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
 const paths = new Set(urls.map(url => url.pathname));
@@ -54,10 +61,7 @@ for (const url of urls) {
     const post = nodes.find(node => node["@type"] === "BlogPosting");
     assert(post?.author?.name && post.headline && post.datePublished && post.url === url.href, route);
     assert(page.includes("<article") && page.includes('id="section-'), route);
-    const cover = fs.readFileSync(path.join(root, route, "cover.png.body"));
-    assert.equal(cover.toString("ascii", 1, 4), "PNG", route);
-    assert.equal(cover.readUInt32BE(16), 1200);
-    assert.equal(cover.readUInt32BE(20), 630);
+    checkPreview(path.join(route, "cover.png.body"));
   }
 }
 const posts = fs.readdirSync(path.join(root, "blog")).filter(file => file.endsWith(".html"));
