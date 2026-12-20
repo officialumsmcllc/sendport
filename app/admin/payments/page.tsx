@@ -435,12 +435,12 @@ export default function AdminPaymentsPage() {
         </div>
 
         {/* TABS SWITCHER */}
-        <div className="flex items-center flex-wrap ad-surface border border-white/10 p-1 rounded-xl text-xs font-bold shadow-lg">
+        <div className="flex items-center flex-wrap sp-admin-surface border border-white/10 p-1 rounded-xl text-xs font-bold shadow-lg">
           <button
             onClick={() => setActiveTab("CRYPTOMUS")}
             className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === "CRYPTOMUS"
-                ? "ad-action font-black shadow-sm"
+                ? "sp-admin-action font-black shadow-sm"
                 : "text-slate-400 hover:text-indigo-300"
             }`}
           >
@@ -451,7 +451,7 @@ export default function AdminPaymentsPage() {
             onClick={() => setActiveTab("GATEWAYS")}
             className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === "GATEWAYS"
-                ? "ad-action font-black shadow-sm"
+                ? "sp-admin-action font-black shadow-sm"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -471,7 +471,7 @@ export default function AdminPaymentsPage() {
             onClick={() => setActiveTab("SLIPS")}
             className={`px-3.5 py-2 rounded-lg flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === "SLIPS"
-                ? "ad-action font-black shadow-sm"
+                ? "sp-admin-action font-black shadow-sm"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -493,7 +493,7 @@ export default function AdminPaymentsPage() {
         <div className="space-y-6">
           {/* Top KPI Metrics Bar */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-2xl border border-white/5 ad-surface flex items-center justify-between">
+            <div className="p-4 rounded-2xl border border-white/5 sp-admin-surface flex items-center justify-between">
               <div>
                 <p className="text-slate-400 text-[11px] font-semibold uppercase tracking-wider">Total Slips</p>
                 <p className="text-2xl font-black text-white mt-1 font-mono">{transactions.length}</p>
@@ -526,7 +526,7 @@ export default function AdminPaymentsPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl border border-white/5 ad-surface flex items-center justify-between">
+            <div className="p-4 rounded-2xl border border-white/5 sp-admin-surface flex items-center justify-between">
               <div>
                 <p className="text-slate-400 text-[11px] font-semibold uppercase tracking-wider">Active Rails</p>
                 <p className="text-2xl font-black text-white mt-1 font-mono">{activeGatewaysCount}</p>
@@ -539,7 +539,7 @@ export default function AdminPaymentsPage() {
           </div>
 
           {/* Filtering & Action Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl border border-white/5 ad-surface">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl border border-white/5 sp-admin-surface">
             <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
               <input
@@ -547,7 +547,7 @@ export default function AdminPaymentsPage() {
                 placeholder="Search user, ref ID, or sender..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full ad-inset border border-white/10 rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-400 transition-colors"
+                className="w-full sp-admin-inset border border-white/10 rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-400 transition-colors"
               />
             </div>
 
@@ -555,7 +555,7 @@ export default function AdminPaymentsPage() {
               <select
                 value={filterStatus}
                 onChange={(e: any) => setFilterStatus(e.target.value)}
-                className="ad-inset border border-white/10 text-slate-200 text-xs rounded-xl px-3 py-2 outline-none font-semibold focus:border-blue-400"
+                className="sp-admin-inset border border-white/10 text-slate-200 text-xs rounded-xl px-3 py-2 outline-none font-semibold focus:border-blue-400"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending Only</option>
@@ -565,7 +565,7 @@ export default function AdminPaymentsPage() {
 
               <button
                 onClick={() => fetchTransactions(true)}
-                className="p-2 rounded-xl ad-inset border border-white/10 hover:bg-white/5 text-slate-300 transition-colors"
+                className="p-2 rounded-xl sp-admin-inset border border-white/10 hover:bg-white/5 text-slate-300 transition-colors"
                 title="Refresh Table"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-400" : ""}`} />
@@ -574,7 +574,7 @@ export default function AdminPaymentsPage() {
           </div>
 
           {/* Slips Table */}
-          <div className="rounded-2xl border border-white/5 ad-surface overflow-hidden shadow-xl">
+          <div className="rounded-2xl border border-white/5 sp-admin-surface overflow-hidden shadow-xl">
             {loading ? (
               <div className="p-16 text-center text-slate-400 text-xs flex flex-col items-center gap-3">
                 <div className="w-7 h-7 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
@@ -588,7 +588,7 @@ export default function AdminPaymentsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm text-slate-300">
-                  <thead className="ad-inset text-[10px] uppercase tracking-wider text-slate-400 border-b border-white/5">
+                  <thead className="sp-admin-inset text-[10px] uppercase tracking-wider text-slate-400 border-b border-white/5">
                     <tr>
                       <th className="py-3 px-4">Customer</th>
                       <th className="py-3 px-4">Plan & Target Amount</th>
@@ -720,7 +720,7 @@ export default function AdminPaymentsPage() {
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border border-white/5 ad-surface">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border border-white/5 sp-admin-surface">
             <div>
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-wider">
@@ -742,7 +742,7 @@ export default function AdminPaymentsPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={openAddModal}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ad-action font-black text-xs transition-all shadow-md active:scale-95 shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl sp-admin-action font-black text-xs transition-all shadow-md active:scale-95 shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add New Gateway</span>
@@ -756,7 +756,7 @@ export default function AdminPaymentsPage() {
               <span>Loading payment gateways...</span>
             </div>
           ) : gateways.length === 0 ? (
-            <div className="p-16 text-center text-slate-500 text-xs rounded-2xl border border-white/5 ad-surface">
+            <div className="p-16 text-center text-slate-500 text-xs rounded-2xl border border-white/5 sp-admin-surface">
               No payment gateways configured. Click "Add New Payment Gateway" to create one.
             </div>
           ) : (
@@ -766,7 +766,7 @@ export default function AdminPaymentsPage() {
                   key={g.id}
                   className={`rounded-2xl border p-5 flex flex-col justify-between transition-all ${
                     g.isActive
-                      ? "border-white/10 ad-surface hover:border-amber-500/30 shadow-lg"
+                      ? "border-white/10 sp-admin-surface hover:border-amber-500/30 shadow-lg"
                       : "border-white/5 bg-[#0a0f1b]/60 opacity-60"
                   }`}
                 >
@@ -792,7 +792,7 @@ export default function AdminPaymentsPage() {
                       </button>
                     </div>
 
-                    <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-2">
+                    <div className="p-3.5 rounded-xl sp-admin-inset border border-white/5 space-y-2">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-slate-400">Account Title:</span>
                         <span className="text-white font-bold">{g.accountTitle}</span>
@@ -865,7 +865,7 @@ export default function AdminPaymentsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 ad-inset p-2 rounded-2xl border border-white/10 shrink-0">
+            <div className="flex items-center gap-3 sp-admin-inset p-2 rounded-2xl border border-white/10 shrink-0">
               <span className="text-xs font-bold text-slate-300">Gateway Status:</span>
               <button
                 type="button"
@@ -882,7 +882,7 @@ export default function AdminPaymentsPage() {
           </div>
 
           {/* Form Card */}
-          <div className="p-6 sm:p-8 rounded-3xl border border-white/10 ad-surface shadow-xl space-y-6">
+          <div className="p-6 sm:p-8 rounded-3xl border border-white/10 sp-admin-surface shadow-xl space-y-6">
             <form onSubmit={handleSaveCryptomus} className="space-y-5">
               {/* Merchant ID */}
               <div>
@@ -905,7 +905,7 @@ export default function AdminPaymentsPage() {
                   placeholder="e.g. 167b0546-3978-437c-90f4-2336cf51b015"
                   value={cryptomusMerchantId}
                   onChange={(e) => setCryptomusMerchantId(e.target.value)}
-                  className="w-full ad-inset border border-white/10 rounded-xl p-3 text-xs font-mono text-white outline-none focus:border-blue-400"
+                  className="w-full sp-admin-inset border border-white/10 rounded-xl p-3 text-xs font-mono text-white outline-none focus:border-blue-400"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
                   Copy from your Cryptomus Dashboard (shown on your screen under Merchant ID).
@@ -924,7 +924,7 @@ export default function AdminPaymentsPage() {
                     placeholder="Enter your Cryptomus Payment API Key"
                     value={cryptomusApiKey}
                     onChange={(e) => setCryptomusApiKey(e.target.value)}
-                    className="w-full ad-inset border border-white/10 rounded-xl p-3 pr-10 text-xs font-mono text-white outline-none focus:border-blue-400"
+                    className="w-full sp-admin-inset border border-white/10 rounded-xl p-3 pr-10 text-xs font-mono text-white outline-none focus:border-blue-400"
                   />
                   <button
                     type="button"
@@ -965,7 +965,7 @@ export default function AdminPaymentsPage() {
                     )}
                   </button>
                 </div>
-                <div className="p-2.5 rounded-xl ad-inset border border-white/10 font-mono text-xs text-white select-all truncate">
+                <div className="p-2.5 rounded-xl sp-admin-inset border border-white/10 font-mono text-xs text-white select-all truncate">
                   https://getsendport.com/api/payments/cryptomus/webhook
                 </div>
                 <p className="text-[11px] text-slate-400">
@@ -974,7 +974,7 @@ export default function AdminPaymentsPage() {
               </div>
 
               {/* Domain Verification File */}
-              <div className="p-4 rounded-2xl ad-inset border border-white/5 flex items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl sp-admin-inset border border-white/5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
@@ -999,7 +999,7 @@ export default function AdminPaymentsPage() {
                 <button
                   type="submit"
                   disabled={savingCryptomus}
-                  className="px-6 py-3 rounded-xl ad-action font-black text-xs shadow-md transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                  className="px-6 py-3 rounded-xl sp-admin-action font-black text-xs shadow-md transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
                 >
                   {savingCryptomus ? (
                     <>
@@ -1022,8 +1022,8 @@ export default function AdminPaymentsPage() {
       {/* ADD / EDIT GATEWAY MODAL */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative max-w-lg w-full ad-surface border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
-            <div className="p-5 border-b border-white/5 flex items-center justify-between ad-inset">
+          <div className="relative max-w-lg w-full sp-admin-surface border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="p-5 border-b border-white/5 flex items-center justify-between sp-admin-inset">
               <div className="flex items-center gap-2 text-white font-bold text-sm">
                 <Settings className="w-4 h-4 text-amber-400" />
                 <span>{editingGateway ? "Edit Payment Method" : "Add New Payment Method"}</span>
@@ -1066,7 +1066,7 @@ export default function AdminPaymentsPage() {
                     </button>
                   </div>
 
-                  <div className="ad-inset p-3 rounded-xl border border-white/5 space-y-2">
+                  <div className="sp-admin-inset p-3 rounded-xl border border-white/5 space-y-2">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Manual Presets (Click to autofill):</div>
                     <div className="flex flex-wrap gap-1.5">
                       <button
@@ -1118,7 +1118,7 @@ export default function AdminPaymentsPage() {
                     placeholder="e.g. Easypaisa Account"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    className="w-full ad-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
+                    className="w-full sp-admin-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
                   />
                 </div>
                 <div>
@@ -1130,7 +1130,7 @@ export default function AdminPaymentsPage() {
                     placeholder="e.g. EASYPAISA"
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value)}
-                    className="w-full ad-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400 disabled:opacity-50 uppercase font-mono"
+                    className="w-full sp-admin-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400 disabled:opacity-50 uppercase font-mono"
                   />
                 </div>
               </div>
@@ -1143,7 +1143,7 @@ export default function AdminPaymentsPage() {
                   placeholder="e.g. Sendport Technologies LLC or Account Title"
                   value={formAccountTitle}
                   onChange={(e) => setFormAccountTitle(e.target.value)}
-                  className="w-full ad-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
+                  className="w-full sp-admin-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
                 />
               </div>
 
@@ -1155,7 +1155,7 @@ export default function AdminPaymentsPage() {
                   placeholder="e.g. 0300-1234567 or PK00MEZN... or TXYZ..."
                   value={formAccountNumber}
                   onChange={(e) => setFormAccountNumber(e.target.value)}
-                  className="w-full ad-inset border border-white/10 rounded-xl px-3 py-2 text-white font-mono outline-none focus:border-blue-400"
+                  className="w-full sp-admin-inset border border-white/10 rounded-xl px-3 py-2 text-white font-mono outline-none focus:border-blue-400"
                 />
               </div>
 
@@ -1165,7 +1165,7 @@ export default function AdminPaymentsPage() {
                   <select
                     value={formCurrency}
                     onChange={(e) => setFormCurrency(e.target.value)}
-                    className="w-full ad-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
+                    className="w-full sp-admin-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
                   >
                     <option value="PKR">PKR (Pakistani Rupee)</option>
                     <option value="USD">USD (US Dollar / Crypto USDT)</option>
@@ -1181,7 +1181,7 @@ export default function AdminPaymentsPage() {
                     type="number"
                     value={formDisplayOrder}
                     onChange={(e) => setFormDisplayOrder(Number(e.target.value))}
-                    className="w-full ad-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
+                    className="w-full sp-admin-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400"
                   />
                 </div>
               </div>
@@ -1193,7 +1193,7 @@ export default function AdminPaymentsPage() {
                   placeholder="e.g. Send exact PKR amount and paste the 12-digit TID below..."
                   value={formInstructions}
                   onChange={(e) => setFormInstructions(e.target.value)}
-                  className="w-full ad-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400 leading-relaxed"
+                  className="w-full sp-admin-inset border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-400 leading-relaxed"
                 />
               </div>
 
@@ -1203,7 +1203,7 @@ export default function AdminPaymentsPage() {
                   id="isActiveToggle"
                   checked={formIsActive}
                   onChange={(e) => setFormIsActive(e.target.checked)}
-                  className="w-4 h-4 rounded text-amber-500 ad-inset border-white/10"
+                  className="w-4 h-4 rounded text-amber-500 sp-admin-inset border-white/10"
                 />
                 <label htmlFor="isActiveToggle" className="text-slate-300 font-semibold cursor-pointer">
                   Activate this method immediately for all customers
@@ -1221,7 +1221,7 @@ export default function AdminPaymentsPage() {
                 <button
                   type="submit"
                   disabled={submittingForm}
-                  className="px-5 py-2 rounded-xl ad-action font-black transition-all disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl sp-admin-action font-black transition-all disabled:opacity-50"
                 >
                   {submittingForm ? "Saving..." : editingGateway ? "Update Method" : "Create Method"}
                 </button>
@@ -1234,9 +1234,9 @@ export default function AdminPaymentsPage() {
       {/* RECEIPT INSPECTION LIGHTBOX MODAL */}
       {previewSlip && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-4xl max-h-[92vh] ad-surface border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div className="w-full max-w-4xl max-h-[92vh] sp-admin-surface border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/5 ad-inset">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/5 sp-admin-inset">
               <div className="flex items-center gap-2.5">
                 <CreditCard className="w-4 h-4 text-amber-400" />
                 <span className="text-sm font-bold text-white">Payment Receipt Audit</span>
@@ -1267,7 +1267,7 @@ export default function AdminPaymentsPage() {
                 {/* Zoom Controls */}
                 <div className="w-full flex items-center justify-between pb-3 text-xs text-slate-400">
                   <span className="text-[11px] font-mono">Proof Image Viewport</span>
-                  <div className="flex items-center gap-1 ad-inset border border-white/10 rounded-lg p-0.5">
+                  <div className="flex items-center gap-1 sp-admin-inset border border-white/10 rounded-lg p-0.5">
                     <button
                       onClick={() => setSlipZoom((prev) => Math.max(0.75, prev - 0.25))}
                       className="p-1.5 hover:text-white hover:bg-white/10 rounded"
@@ -1321,7 +1321,7 @@ export default function AdminPaymentsPage() {
               </div>
 
               {/* Transaction Metadata & Actions Right Pane */}
-              <div className="lg:col-span-4 p-5 flex flex-col justify-between space-y-5 ad-surface">
+              <div className="lg:col-span-4 p-5 flex flex-col justify-between space-y-5 sp-admin-surface">
                 <div className="space-y-4 text-xs">
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Customer</span>
@@ -1329,7 +1329,7 @@ export default function AdminPaymentsPage() {
                     <p className="text-slate-400 font-mono text-xs">{previewSlip.user?.email}</p>
                   </div>
 
-                  <div className="p-3.5 rounded-xl ad-inset border border-white/5 space-y-2">
+                  <div className="p-3.5 rounded-xl sp-admin-inset border border-white/5 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-400">Target Plan:</span>
                       <span className="font-bold text-amber-400">{previewSlip.plan}</span>
@@ -1365,7 +1365,7 @@ export default function AdminPaymentsPage() {
                         </button>
                       )}
                     </div>
-                    <div className="p-2.5 rounded-xl ad-inset border border-white/5 text-white font-mono font-bold select-all break-all text-xs">
+                    <div className="p-2.5 rounded-xl sp-admin-inset border border-white/5 text-white font-mono font-bold select-all break-all text-xs">
                       {previewSlip.referenceId || "No Reference ID Provided"}
                     </div>
                     {previewSlip.senderName && (
@@ -1400,7 +1400,7 @@ export default function AdminPaymentsPage() {
                       </button>
                     </>
                   ) : (
-                    <div className="p-3 rounded-xl ad-inset border border-white/5 text-center">
+                    <div className="p-3 rounded-xl sp-admin-inset border border-white/5 text-center">
                       <p className="text-xs font-bold text-slate-300">Transaction Status: {previewSlip.status}</p>
                       <p className="text-[11px] text-slate-500 mt-0.5">
                         {previewSlip.adminNotes || "Action completed by superadmin."}

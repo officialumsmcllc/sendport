@@ -80,7 +80,7 @@ export default function AdminSystemPage() {
           <button
             onClick={fetchSystemData}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 sp-admin-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -95,7 +95,7 @@ export default function AdminSystemPage() {
         </div>
       )}
 
-      <section className="ad-card">
+      <section className="sp-admin-card">
         <div className="p-5"><MailHealth /></div>
         {data?.relays?.length > 0 && (
           <div className="overflow-x-auto">
@@ -116,7 +116,7 @@ export default function AdminSystemPage() {
       {/* Global Cluster Controls & Settings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Throttle & Security Controls */}
-        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl space-y-4">
+        <div className="rounded-2xl border border-white/5 sp-admin-surface p-5 shadow-xl space-y-4">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <Sliders className="w-4 h-4 text-amber-400" />
             Global Throughput & Sending Throttle
@@ -137,7 +137,7 @@ export default function AdminSystemPage() {
                 step="50"
                 value={rateLimit}
                 onChange={(e) => setRateLimit(Number(e.target.value))}
-                className="w-full h-2 ad-inset rounded-lg appearance-none cursor-pointer accent-amber-500"
+                className="w-full h-2 sp-admin-inset rounded-lg appearance-none cursor-pointer accent-amber-500"
               />
               <p className="text-[11px] text-slate-500 mt-1">
                 Controls the maximum concurrent dispatch capacity to prevent recipient ISP rate-limiting.
@@ -154,7 +154,7 @@ export default function AdminSystemPage() {
                   type="checkbox"
                   checked={dkimEnforce}
                   onChange={(e) => setDkimEnforce(e.target.checked)}
-                  className="w-4 h-4 rounded border-white/10 ad-inset text-amber-500 focus:ring-blue-500"
+                  className="w-4 h-4 rounded border-white/10 sp-admin-inset text-amber-500 focus:ring-blue-500"
                 />
               </label>
 
@@ -167,7 +167,7 @@ export default function AdminSystemPage() {
                   type="checkbox"
                   checked={inbound}
                   onChange={(e) => setInbound(e.target.checked)}
-                  className="w-4 h-4 rounded border-white/10 ad-inset text-amber-500 focus:ring-blue-500"
+                  className="w-4 h-4 rounded border-white/10 sp-admin-inset text-amber-500 focus:ring-blue-500"
                 />
               </label>
 
@@ -180,7 +180,7 @@ export default function AdminSystemPage() {
                   type="checkbox"
                   checked={maintenance}
                   onChange={(e) => setMaintenance(e.target.checked)}
-                  className="w-4 h-4 rounded border-white/10 ad-inset text-rose-500 focus:ring-rose-500"
+                  className="w-4 h-4 rounded border-white/10 sp-admin-inset text-rose-500 focus:ring-rose-500"
                 />
               </label>
             </div>
@@ -188,7 +188,7 @@ export default function AdminSystemPage() {
             <button
               onClick={handleSaveConfig}
               disabled={saving}
-              className="w-full py-2.5 rounded-xl ad-action font-black text-xs transition-all shadow-md shadow-blue-500/20 active:scale-95"
+              className="w-full py-2.5 rounded-xl sp-admin-action font-black text-xs transition-all shadow-md shadow-blue-500/20 active:scale-95"
             >
               {saving ? "Updating Live Configuration..." : "Apply Cluster Configuration"}
             </button>
@@ -196,7 +196,7 @@ export default function AdminSystemPage() {
         </div>
 
         {/* Runtime Diagnostics */}
-        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl space-y-4">
+        <div className="rounded-2xl border border-white/5 sp-admin-surface p-5 shadow-xl space-y-4">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <Cpu className="w-4 h-4 text-emerald-400" />
             Runtime Environment & Host Specs

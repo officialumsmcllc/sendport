@@ -184,14 +184,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const sidebar = (collapsed: boolean, mobile = false) => (
     <>
-      <div className="ad-brand">
+      <div className="sp-admin-brand">
         <Link href="/admin" aria-label="Sendport overview" onClick={() => setMobileNavOpen(false)}>
           <SendportLogo size={29} showText={false} />
           {!collapsed && <span>Sendport</span>}
         </Link>
         {mobile && <button aria-label="Close menu" onClick={() => setMobileNavOpen(false)}><X size={20}/></button>}
       </div>
-      <nav aria-label="Administration" className="ad-links">
+      <nav aria-label="Administration" className="sp-admin-links">
         {navSections.map(section => (
           <div key={section.title}>
             {section.title && !collapsed && <h2>{section.title}</h2>}
@@ -201,59 +201,59 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 onClick={() => setMobileNavOpen(false)}>
                 <item.icon size={17} />
                 {!collapsed && item.label}
-                {"badge" in item && (item.badge ?? 0) > 0 && <span className="ad-count">{item.badge}</span>}
+                {"badge" in item && (item.badge ?? 0) > 0 && <span className="sp-admin-count">{item.badge}</span>}
               </Link>
             ))}
           </div>
         ))}
       </nav>
-      <div className="ad-account">
+      <div className="sp-admin-account">
         <div className="flex items-center gap-2 min-w-0">
           {!collapsed && <>
-            <span className="ad-avatar">{(adminUser?.name || adminUser?.email || "A")[0].toUpperCase()}</span>
+            <span className="sp-admin-avatar">{(adminUser?.name || adminUser?.email || "A")[0].toUpperCase()}</span>
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">{adminUser?.name || "Administrator"}</div>
               <div className="truncate text-xs text-slate-400" title={adminUser?.email}>{adminUser?.email || "Admin"}</div>
             </div>
           </>}
-          <button className="ad-icon" aria-label="Sign out" title="Sign out" onClick={handleLogout}><LogOut size={16}/></button>
+          <button className="sp-admin-icon" aria-label="Sign out" title="Sign out" onClick={handleLogout}><LogOut size={16}/></button>
         </div>
-        {mobile && <Link className="ad-btn mt-3 w-full" href="/dashboard"><ArrowLeft size={15}/> Customer dashboard</Link>}
+        {mobile && <Link className="sp-admin-btn mt-3 w-full" href="/dashboard"><ArrowLeft size={15}/> Customer dashboard</Link>}
       </div>
     </>
   );
 
   return (
-    <div className="ad-shell">
-      <aside className={compact ? "ad-side ad-compact" : "ad-side"}>{sidebar(compact)}</aside>
+    <div className="sp-admin-shell">
+      <aside className={compact ? "sp-admin-side sp-admin-compact" : "sp-admin-side"}>{sidebar(compact)}</aside>
       {mobileNavOpen && (
         <dialog aria-label="Admin navigation" ref={el => { if (el && !el.open) el.showModal(); }}
-          onClose={() => setMobileNavOpen(false)} className="ad-drawer" onClick={e => {
+          onClose={() => setMobileNavOpen(false)} className="sp-admin-drawer" onClick={e => {
             if (e.target === e.currentTarget) setMobileNavOpen(false);
           }}>
-          <div className="ad-side">{sidebar(false, true)}</div>
+          <div className="sp-admin-side">{sidebar(false, true)}</div>
         </dialog>
       )}
       <div className="min-w-0 flex-1">
-        <header className="ad-top">
-          <button className="ad-icon hidden lg:inline-flex" onClick={() => setCompact(!compact)}
+        <header className="sp-admin-top">
+          <button className="sp-admin-icon hidden lg:inline-flex" onClick={() => setCompact(!compact)}
             aria-label={compact ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!compact}><PanelLeft size={18}/></button>
-          <button className="ad-icon inline-flex lg:hidden" aria-label="Open menu" onClick={() => setMobileNavOpen(true)}><Menu size={20}/></button>
+          <button className="sp-admin-icon inline-flex lg:hidden" aria-label="Open menu" onClick={() => setMobileNavOpen(true)}><Menu size={20}/></button>
           <Link href="/admin" className="hidden sm:block">Admin</Link>
           <ChevronRight size={14} className="hidden sm:block"/>
           <span className="truncate font-medium text-slate-100">{pageTitle}</span>
-          <button className="ad-btn ml-auto" aria-label="Search admin pages" onClick={() => {
+          <button className="sp-admin-btn ml-auto" aria-label="Search admin pages" onClick={() => {
             setPaletteSelectedIndex(0); setPaletteSearch(""); setPaletteOpen(true);
           }}>
             <Search size={16}/><span className="hidden sm:block">Search pages</span><kbd className="hidden md:block">Ctrl K</kbd>
           </button>
-          <Link className="ad-btn hidden lg:inline-flex" href="/dashboard"><ArrowLeft size={15}/> Customer dashboard</Link>
-          <Link className="ad-icon inline-flex" title="Visit website" aria-label="Visit website" href="/" target="_blank" rel="noopener noreferrer"><ExternalLink size={17}/></Link>
+          <Link className="sp-admin-btn hidden lg:inline-flex" href="/dashboard"><ArrowLeft size={15}/> Customer dashboard</Link>
+          <Link className="sp-admin-icon inline-flex" title="Visit website" aria-label="Visit website" href="/" target="_blank" rel="noopener noreferrer"><ExternalLink size={17}/></Link>
         </header>
-        <main className="ad-main">{children}</main>
+        <main className="sp-admin-main">{children}</main>
       </div>
       {paletteOpen && (
-        <dialog className="ad-search" aria-label="Search admin pages" ref={el => {
+        <dialog className="sp-admin-search" aria-label="Search admin pages" ref={el => {
           if (el && !el.open) el.showModal();
         }} onClose={() => setPaletteOpen(false)} onClick={e => { if (e.target === e.currentTarget) setPaletteOpen(false); }}>
           <div>

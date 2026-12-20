@@ -332,7 +332,7 @@ export default function SeoDashboardClient() {
           </button>
 
           {/* Date Range Selector */}
-          <div className="flex items-center ad-surface border border-white/10 rounded-lg p-1 text-xs">
+          <div className="flex items-center sp-admin-surface border border-white/10 rounded-lg p-1 text-xs">
             {(["7d", "28d", "3m", "12m"] as const).map((r) => (
               <button
                 key={r}
@@ -350,7 +350,7 @@ export default function SeoDashboardClient() {
           <button
             onClick={fetchData}
             disabled={loading}
-            className="p-2 ad-surface border border-white/10 text-gray-300 hover:text-white rounded-lg transition-all hover:border-white/20 disabled:opacity-50"
+            className="p-2 sp-admin-surface border border-white/10 text-gray-300 hover:text-white rounded-lg transition-all hover:border-white/20 disabled:opacity-50"
             title="Refresh GSC Telemetry"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-blue-400" : ""}`} />
@@ -571,7 +571,7 @@ export default function SeoDashboardClient() {
                   </div>
 
                   {/* Prescription Action Card */}
-                  <div className="ad-surface border border-white/5 rounded-xl p-4 space-y-2 text-xs">
+                  <div className="sp-admin-surface border border-white/5 rounded-xl p-4 space-y-2 text-xs">
                     <div className="font-semibold text-cyan-300 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Step-by-Step Action Plan to Reach Top 3:</span>
@@ -666,7 +666,7 @@ export default function SeoDashboardClient() {
                     {item.titleSuggestions.map((title, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg ad-surface border border-white/5 text-gray-200 flex items-center justify-between gap-2 group hover:border-blue-500/40 transition-colors"
+                        className="p-2.5 rounded-lg sp-admin-surface border border-white/5 text-gray-200 flex items-center justify-between gap-2 group hover:border-blue-500/40 transition-colors"
                       >
                         <span className="font-mono text-[11px] truncate">{title}</span>
                         <button
@@ -722,7 +722,7 @@ export default function SeoDashboardClient() {
                     value={auditUrl}
                     onChange={(e) => setAuditUrl(e.target.value)}
                     placeholder="https://getsendport.com/vs/resend-alternative"
-                    className="w-full px-3.5 py-2.5 ad-inset border border-white/10 rounded-xl text-xs font-mono text-white placeholder-gray-600 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3.5 py-2.5 sp-admin-inset border border-white/10 rounded-xl text-xs font-mono text-white placeholder-gray-600 focus:outline-none focus:border-cyan-500"
                   />
                 </div>
                 <div className="md:col-span-3">
@@ -732,7 +732,7 @@ export default function SeoDashboardClient() {
                     value={auditKeyword}
                     onChange={(e) => setAuditKeyword(e.target.value)}
                     placeholder="resend alternative"
-                    className="w-full px-3.5 py-2.5 ad-inset border border-white/10 rounded-xl text-xs font-mono text-white placeholder-gray-600 focus:outline-none focus:border-cyan-500"
+                    className="w-full px-3.5 py-2.5 sp-admin-inset border border-white/10 rounded-xl text-xs font-mono text-white placeholder-gray-600 focus:outline-none focus:border-cyan-500"
                   />
                 </div>
                 <div className="md:col-span-2 flex items-end">
@@ -841,14 +841,14 @@ export default function SeoDashboardClient() {
                 value={searchQueryFilter}
                 onChange={(e) => setSearchQueryFilter(e.target.value)}
                 placeholder="Search keywords or landing page URLs..."
-                className="w-full pl-9 pr-4 py-2 ad-inset border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                className="w-full pl-9 pr-4 py-2 sp-admin-inset border border-white/10 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
               />
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={handleExportCsv}
-                className="px-3 py-2 rounded-xl ad-inset border border-white/10 text-xs font-semibold text-gray-300 hover:text-white hover:border-white/20 transition-all flex items-center gap-2"
+                className="px-3 py-2 rounded-xl sp-admin-inset border border-white/10 text-xs font-semibold text-gray-300 hover:text-white hover:border-white/20 transition-all flex items-center gap-2"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
@@ -1237,7 +1237,7 @@ export default function SeoDashboardClient() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Card 1: Crawl Details */}
-                  <div className="ad-surface border border-white/5 p-4 rounded-xl space-y-2 text-xs">
+                  <div className="sp-admin-surface border border-white/5 p-4 rounded-xl space-y-2 text-xs">
                     <span className="text-gray-400 font-semibold block">Googlebot Telemetry</span>
                     <div className="space-y-1 font-mono text-[11px] text-gray-300">
                       <div><strong className="text-gray-400">User Agent:</strong> {inspectionResult.crawledAs || "GOOGLEBOT_SMARTPHONE"}</div>
@@ -1248,7 +1248,7 @@ export default function SeoDashboardClient() {
                   </div>
 
                   {/* Card 2: Canonical Alignment */}
-                  <div className="ad-surface border border-white/5 p-4 rounded-xl space-y-2 text-xs">
+                  <div className="sp-admin-surface border border-white/5 p-4 rounded-xl space-y-2 text-xs">
                     <span className="text-gray-400 font-semibold block">Canonical Validation</span>
                     <div className="space-y-1 font-mono text-[11px] text-gray-300">
                       <div className="truncate"><strong className="text-gray-400">User Canonical:</strong> {inspectionResult.userCanonical}</div>
@@ -1261,7 +1261,7 @@ export default function SeoDashboardClient() {
                   </div>
 
                   {/* Card 3: Mobile & Rich Results */}
-                  <div className="ad-surface border border-white/5 p-4 rounded-xl space-y-2 text-xs">
+                  <div className="sp-admin-surface border border-white/5 p-4 rounded-xl space-y-2 text-xs">
                     <span className="text-gray-400 font-semibold block">Enhancements & Mobile</span>
                     <div className="space-y-1 font-mono text-[11px] text-gray-300">
                       <div><strong className="text-gray-400">Mobile Usability:</strong> <span className="text-emerald-400">{inspectionResult.mobileUsabilityVerdict}</span></div>

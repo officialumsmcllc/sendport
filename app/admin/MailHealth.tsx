@@ -31,7 +31,7 @@ export default function MailHealth() {
           {busy ? "Checking service..." : result ? result.message + " · " + result.at : "Health check on demand"}
         </p>
       </div>
-      <button className="ad-btn" onClick={check} disabled={busy}>
+      <button className="sp-admin-btn" onClick={check} disabled={busy}>
         <Activity size={15} className={busy ? "animate-pulse" : ""}/> {busy ? "Checking" : "Test"}
       </button>
     </div>

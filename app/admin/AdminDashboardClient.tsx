@@ -100,21 +100,21 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
   const plans = Object.entries(m.planCounts);
 
   return (
-    <div className="ad-overview">
-      <div className="ad-heading">
+    <div className="sp-admin-overview">
+      <div className="sp-admin-heading">
         <div>
           <h1>Overview</h1>
           <p>{lastSynced ? "Updated " + lastSynced : "Email delivery and account activity"}</p>
         </div>
         <div className="flex items-center flex-wrap gap-2">
-          <button className="ad-btn" aria-pressed={autoSync} onClick={() => setAutoSync(!autoSync)} title="Auto-refresh every 10 seconds">
+          <button className="sp-admin-btn" aria-pressed={autoSync} onClick={() => setAutoSync(!autoSync)} title="Auto-refresh every 10 seconds">
             <span className={"w-2 h-2 rounded-full " + (autoSync ? "bg-emerald-400" : "bg-slate-500")}/>
             {autoSync ? "Auto · 10s" : "Paused"}
           </button>
-          <button aria-label="Refresh overview" title="Refresh overview" className="ad-btn" onClick={() => fetchOverview()} disabled={loading}>
+          <button aria-label="Refresh overview" title="Refresh overview" className="sp-admin-btn" onClick={() => fetchOverview()} disabled={loading}>
             <RefreshCw size={15} className={loading ? "animate-spin" : ""}/>
           </button>
-          <button className="ad-btn ad-primary" onClick={() => setShowUpgradeModal(true)}><SlidersHorizontal size={15}/> Change plan</button>
+          <button className="sp-admin-btn sp-admin-primary" onClick={() => setShowUpgradeModal(true)}><SlidersHorizontal size={15}/> Change plan</button>
         </div>
       </div>
 
@@ -122,21 +122,21 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
         {data.unavailable ? "Overview unavailable. Refresh to try again." : "Refresh failed. Showing the last available data."}
       </p>}
       {!data.unavailable && <>
-        <div className="ad-card ad-stats">
+        <div className="sp-admin-card sp-admin-stats">
           {stats.map(stat => <Link key={stat.label} href={stat.href}>
             <div className="flex gap-2 items-center"><stat.icon size={16}/>{stat.label}</div>
             <strong>{stat.value}</strong>
             <span>{stat.detail}</span>
           </Link>)}
         </div>
-        <div className="ad-columns">
-          <section className="ad-card">
-            <div className="ad-title"><h2>Email activity</h2><Link href="/admin/logs">View logs <ArrowRight size={14}/></Link></div>
+        <div className="sp-admin-columns">
+          <section className="sp-admin-card">
+            <div className="sp-admin-title"><h2>Email activity</h2><Link href="/admin/logs">View logs <ArrowRight size={14}/></Link></div>
             <DeliveryChart volume={data.volume}/>
           </section>
-          <section className="ad-card">
-            <div className="ad-title"><h2>Operations</h2><Link href="/admin/system">Infrastructure <ArrowRight size={14}/></Link></div>
-            <div className="ad-rows">
+          <section className="sp-admin-card">
+            <div className="sp-admin-title"><h2>Operations</h2><Link href="/admin/system">Infrastructure <ArrowRight size={14}/></Link></div>
+            <div className="sp-admin-rows">
               <Link href={m.pendingPaymentsCount ? "/admin/payments?status=PENDING" : "/admin/payments?status=ALL"}><CreditCard size={16}/>Pending payments
                 <b className={m.pendingPaymentsCount ? "text-amber-300" : ""}>{count(m.pendingPaymentsCount)}</b><ChevronRight size={14}/></Link>
               <Link href="/admin/domains"><Globe2 size={16}/>Verified domains<b>{count(m.verifiedDomains)} / {count(m.totalDomains)}</b><ChevronRight size={14}/></Link>
@@ -146,10 +146,10 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
           </section>
         </div>
 
-        <div className="ad-columns">
-          <section className="ad-card">
-            <div className="ad-title"><h2>Recent signups</h2><Link href="/admin/users">All users <ArrowRight size={14}/></Link></div>
-            {!recentSignups.length ? <p className="ad-empty">No accounts yet.</p> :
+        <div className="sp-admin-columns">
+          <section className="sp-admin-card">
+            <div className="sp-admin-title"><h2>Recent signups</h2><Link href="/admin/users">All users <ArrowRight size={14}/></Link></div>
+            {!recentSignups.length ? <p className="sp-admin-empty">No accounts yet.</p> :
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead><tr><th>Account</th><th>Plan</th><th>Validity</th><th>Joined</th></tr></thead>
@@ -159,7 +159,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
                     const expired = ws?.isPlanExpired || (days !== null && days <= 0);
                     return <tr key={user.id}>
                       <td><div className="flex gap-3 items-center">
-                        <span className="ad-avatar">{(user.name || user.email)[0].toUpperCase()}</span>
+                        <span className="sp-admin-avatar">{(user.name || user.email)[0].toUpperCase()}</span>
                         <div className="max-w-[220px]">
                           {user.name && <div className="truncate font-medium">{user.name}</div>}
                           <div className="text-slate-400 truncate" title={user.email}>{user.email}</div>
@@ -176,9 +176,9 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               </div>}
           </section>
           <div className="grid gap-5 content-start min-w-0">
-            <section className="ad-card">
-              <div className="ad-title"><h2>Workspace plans</h2><Link href="/admin/subscriptions">Subscriptions <ArrowRight size={14}/></Link></div>
-              <div className="ad-plans">
+            <section className="sp-admin-card">
+              <div className="sp-admin-title"><h2>Workspace plans</h2><Link href="/admin/subscriptions">Subscriptions <ArrowRight size={14}/></Link></div>
+              <div className="sp-admin-plans">
                 {plans.map(([plan, num]) => <div key={plan}>
                   <span className="capitalize">{plan.toLowerCase().replaceAll("_", " ")}</span>
                   <span className="bg-slate-700 rounded h-1.5"><span className="block rounded h-full bg-blue-400" style={{width: (m.totalWorkspaces ? num / m.totalWorkspaces : 0) * 100 + "%"}}/></span>
@@ -186,10 +186,10 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
                 </div>)}
               </div>
             </section>
-            <section className="ad-card">
-              <div className="ad-title"><h2>Recent actions</h2><Link href="/admin/audit">Audit log <ArrowRight size={14}/></Link></div>
-              {!recentAuditLogs.length && <p className="ad-empty">No recent actions.</p>}
-              {recentAuditLogs.slice(0, 4).map(log => <div key={log.id} className="ad-event">
+            <section className="sp-admin-card">
+              <div className="sp-admin-title"><h2>Recent actions</h2><Link href="/admin/audit">Audit log <ArrowRight size={14}/></Link></div>
+              {!recentAuditLogs.length && <p className="sp-admin-empty">No recent actions.</p>}
+              {recentAuditLogs.slice(0, 4).map(log => <div key={log.id} className="sp-admin-event">
                 <div className="min-w-0"><div className="truncate capitalize" title={log.action}>{log.action.toLowerCase().replaceAll("_", " ")}</div>
                   <div className="truncate text-xs text-slate-400">{log.user?.email || "System"}</div></div>
                 <time className="text-slate-400 text-xs whitespace-nowrap" suppressHydrationWarning>{new Date(log.createdAt).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}</time>
@@ -200,7 +200,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
       </>}
 
       {showUpgradeModal && (
-        <dialog className="ad-search" aria-label="Change plan" ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setShowUpgradeModal(false)}>
+        <dialog className="sp-admin-search" aria-label="Change plan" ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setShowUpgradeModal(false)}>
           <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0d1424] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-white/5 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">

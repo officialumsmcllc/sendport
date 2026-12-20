@@ -78,7 +78,7 @@ export default function AdminDomainsPage() {
         <button
           onClick={fetchDomains}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 sp-admin-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
           Refresh Domains
@@ -94,7 +94,7 @@ export default function AdminDomainsPage() {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl">
+        <div className="rounded-2xl border border-white/5 sp-admin-surface p-5 shadow-xl">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Added Domains</span>
           {loading ? (
             <div className="h-9 w-16 bg-white/5 rounded animate-pulse my-1" />
@@ -136,7 +136,7 @@ export default function AdminDomainsPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="rounded-2xl border border-white/5 ad-surface p-4 shadow-xl">
+      <div className="rounded-2xl border border-white/5 sp-admin-surface p-4 shadow-xl">
         <div className="relative w-full max-w-md">
           <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
           <input
@@ -144,14 +144,14 @@ export default function AdminDomainsPage() {
             placeholder="Search by domain name, user email, or workspace..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-white/10 ad-inset pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-400 focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-white/10 sp-admin-inset pl-10 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-blue-400 focus:outline-none transition-colors"
           />
         </div>
       </div>
 
       {/* Domains Table */}
-      <div className="rounded-2xl border border-white/5 ad-surface shadow-2xl overflow-hidden">
-        <div className="p-4 border-b border-white/5 ad-inset flex items-center justify-between">
+      <div className="rounded-2xl border border-white/5 sp-admin-surface shadow-2xl overflow-hidden">
+        <div className="p-4 border-b border-white/5 sp-admin-inset flex items-center justify-between">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Domains Directory ({loading ? "Loading..." : filtered.length})
           </h2>
@@ -169,7 +169,7 @@ export default function AdminDomainsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-white/5 sp-admin-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4">Sender Domain</th>
                   <th className="p-4">Owner / Workspace</th>

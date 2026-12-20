@@ -97,7 +97,7 @@ export default function AdminBroadcastsPage() {
           <button
             onClick={fetchBroadcasts}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 sp-admin-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -185,7 +185,7 @@ export default function AdminBroadcastsPage() {
             </div>
           ))
         ) : (
-          <div className="rounded-2xl border border-white/5 ad-surface p-12 text-center text-slate-500 text-xs">
+          <div className="rounded-2xl border border-white/5 sp-admin-surface p-12 text-center text-slate-500 text-xs">
             No platform broadcasts published yet.
           </div>
         )}
@@ -194,7 +194,7 @@ export default function AdminBroadcastsPage() {
       {/* Create Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 ad-surface p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 sp-admin-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Megaphone className="w-4 h-4 text-amber-400" />
@@ -217,7 +217,7 @@ export default function AdminBroadcastsPage() {
                   placeholder="e.g. New NYC1 High-Speed SMTP Node Deployed"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white font-bold focus:border-blue-400 focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-white/10 sp-admin-inset px-3.5 py-2 text-white font-bold focus:border-blue-400 focus:outline-none transition-colors"
                 />
               </div>
 
@@ -226,7 +226,7 @@ export default function AdminBroadcastsPage() {
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white focus:border-blue-400 focus:outline-none font-semibold transition-colors"
+                  className="w-full rounded-xl border border-white/10 sp-admin-inset px-3.5 py-2 text-white focus:border-blue-400 focus:outline-none font-semibold transition-colors"
                 >
                   <option value="INFO">Information (Sky Blue)</option>
                   <option value="SUCCESS">Success / Major Feature (Green)</option>
@@ -243,7 +243,7 @@ export default function AdminBroadcastsPage() {
                   placeholder="Details shown to all logged in customer workspaces..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white focus:border-blue-400 focus:outline-none resize-none leading-relaxed transition-colors"
+                  className="w-full rounded-xl border border-white/10 sp-admin-inset px-3.5 py-2 text-white focus:border-blue-400 focus:outline-none resize-none leading-relaxed transition-colors"
                 />
               </div>
 
@@ -258,7 +258,7 @@ export default function AdminBroadcastsPage() {
                 <button
                   type="submit"
                   disabled={publishing}
-                  className="w-1/2 py-2.5 rounded-xl ad-action font-black transition-all flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95 disabled:opacity-50"
+                  className="w-1/2 py-2.5 rounded-xl sp-admin-action font-black transition-all flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95 disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   {publishing ? "Publishing..." : "Broadcast Live"}

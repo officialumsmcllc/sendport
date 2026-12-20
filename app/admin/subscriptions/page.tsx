@@ -106,7 +106,7 @@ export default function AdminSubscriptionsPage() {
           <button
             onClick={fetchData}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 sp-admin-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 transition-all shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -129,8 +129,8 @@ export default function AdminSubscriptionsPage() {
       )}
 
       {/* Subscriptions Table */}
-      <div className="rounded-2xl border border-white/5 ad-surface shadow-2xl overflow-hidden">
-        <div className="p-4 border-b border-white/5 ad-inset flex items-center justify-between">
+      <div className="rounded-2xl border border-white/5 sp-admin-surface shadow-2xl overflow-hidden">
+        <div className="p-4 border-b border-white/5 sp-admin-inset flex items-center justify-between">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Active Subscriptions ({loading ? "Loading..." : subscriptions.length})
           </h2>
@@ -150,7 +150,7 @@ export default function AdminSubscriptionsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-white/5 sp-admin-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4">Customer Account</th>
                   <th className="p-4">Assigned Plan Tier</th>
@@ -232,7 +232,7 @@ export default function AdminSubscriptionsPage() {
       {/* Manual Provision Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 ad-surface p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 sp-admin-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-amber-400" />
@@ -253,7 +253,7 @@ export default function AdminSubscriptionsPage() {
                   required
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 ad-inset px-3.5 py-2 text-white font-bold focus:border-blue-400 focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-white/10 sp-admin-inset px-3.5 py-2 text-white font-bold focus:border-blue-400 focus:outline-none transition-colors"
                 >
                   {users.map((u) => (
                     <option key={u.id} value={u.id}>
@@ -278,7 +278,7 @@ export default function AdminSubscriptionsPage() {
                       className={`p-2.5 rounded-xl border text-center transition-all ${
                         plan === tier.id
                           ? "border-amber-500 bg-amber-500/10 text-amber-400 shadow-sm"
-                          : "border-white/5 ad-inset text-slate-400 hover:text-white"
+                          : "border-white/5 sp-admin-inset text-slate-400 hover:text-white"
                       }`}
                     >
                       <div className="font-bold text-xs">{tier.name}</div>
@@ -297,7 +297,7 @@ export default function AdminSubscriptionsPage() {
                     step="100"
                     value={dailyLimit}
                     onChange={(e) => setDailyLimit(Number(e.target.value))}
-                    className="w-full rounded-xl border border-white/10 ad-inset px-3 py-2 text-white font-mono font-bold focus:border-blue-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 sp-admin-inset px-3 py-2 text-white font-mono font-bold focus:border-blue-400 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -307,7 +307,7 @@ export default function AdminSubscriptionsPage() {
                     min="1"
                     value={expiryDays}
                     onChange={(e) => setExpiryDays(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 ad-inset px-3 py-2 text-white font-mono focus:border-blue-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 sp-admin-inset px-3 py-2 text-white font-mono focus:border-blue-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -318,7 +318,7 @@ export default function AdminSubscriptionsPage() {
                   <select
                     value={billingCycle}
                     onChange={(e) => setBillingCycle(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 ad-inset px-3 py-2 text-white focus:border-blue-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 sp-admin-inset px-3 py-2 text-white focus:border-blue-400 focus:outline-none"
                   >
                     <option value="MONTHLY">Monthly</option>
                     <option value="YEARLY">Yearly</option>
@@ -331,7 +331,7 @@ export default function AdminSubscriptionsPage() {
                     type="number"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 ad-inset px-3 py-2 text-white font-mono focus:border-blue-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 sp-admin-inset px-3 py-2 text-white font-mono focus:border-blue-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -347,7 +347,7 @@ export default function AdminSubscriptionsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-1/2 py-2.5 rounded-xl ad-action font-black transition-all shadow-md shadow-blue-500/20 active:scale-95 disabled:opacity-50"
+                  className="w-1/2 py-2.5 rounded-xl sp-admin-action font-black transition-all shadow-md shadow-blue-500/20 active:scale-95 disabled:opacity-50"
                 >
                   {saving ? "Provisioning..." : "Apply Plan Upgrade"}
                 </button>

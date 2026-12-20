@@ -183,7 +183,7 @@ export default function AdminTemplatesPage() {
           <button
             onClick={fetchTemplates}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 ad-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 sp-admin-surface px-3.5 py-2 text-xs font-bold text-white hover:bg-white/5 shadow-sm transition-all"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -193,7 +193,7 @@ export default function AdminTemplatesPage() {
 
       {/* KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl">
+        <div className="rounded-2xl border border-white/5 sp-admin-surface p-5 shadow-xl">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total User Templates</span>
           <div className="text-2xl font-black text-white mt-1.5 flex items-center gap-2 font-mono">
             {loading ? "..." : stats.totalTemplates.toLocaleString()}
@@ -201,7 +201,7 @@ export default function AdminTemplatesPage() {
           <span className="text-[11px] text-slate-500 mt-1 block">Created by active customers</span>
         </div>
 
-        <div className="rounded-2xl border border-white/5 ad-surface p-5 shadow-xl">
+        <div className="rounded-2xl border border-white/5 sp-admin-surface p-5 shadow-xl">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tenant Workspaces</span>
           <div className="text-2xl font-black text-white mt-1.5 flex items-center gap-2 font-mono">
             {loading ? "..." : stats.totalWorkspaces.toLocaleString()}
@@ -228,7 +228,7 @@ export default function AdminTemplatesPage() {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-white/5 ad-surface p-3 shadow-xl">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border border-white/5 sp-admin-surface p-3 shadow-xl">
         <form onSubmit={handleSearchSubmit} className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
@@ -236,7 +236,7 @@ export default function AdminTemplatesPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search template name, subject, workspace name, or creator email..."
-            className="w-full rounded-xl border border-white/10 ad-inset pl-10 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 transition-colors"
+            className="w-full rounded-xl border border-white/10 sp-admin-inset pl-10 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 transition-colors"
           />
         </form>
 
@@ -245,7 +245,7 @@ export default function AdminTemplatesPage() {
           <select
             value={filterRisk}
             onChange={(e) => setFilterRisk(e.target.value)}
-            className="rounded-xl border border-white/10 ad-inset px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-blue-400"
+            className="rounded-xl border border-white/10 sp-admin-inset px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-blue-400"
           >
             <option value="ALL">All Risk Levels</option>
             <option value="LOW">Low Risk Only</option>
@@ -254,11 +254,11 @@ export default function AdminTemplatesPage() {
           </select>
 
           {/* View Mode Toggle */}
-          <div className="flex items-center border border-white/10 rounded-xl ad-inset p-0.5">
+          <div className="flex items-center border border-white/10 rounded-xl sp-admin-inset p-0.5">
             <button
               onClick={() => setViewMode("grid")}
               className={`p-1.5 rounded-lg transition-colors ${
-                viewMode === "grid" ? "ad-action font-bold" : "text-slate-400 hover:text-white"
+                viewMode === "grid" ? "sp-admin-action font-bold" : "text-slate-400 hover:text-white"
               }`}
               title="Grid View"
             >
@@ -267,7 +267,7 @@ export default function AdminTemplatesPage() {
             <button
               onClick={() => setViewMode("table")}
               className={`p-1.5 rounded-lg transition-colors ${
-                viewMode === "table" ? "ad-action font-bold" : "text-slate-400 hover:text-white"
+                viewMode === "table" ? "sp-admin-action font-bold" : "text-slate-400 hover:text-white"
               }`}
               title="Table View"
             >
@@ -279,12 +279,12 @@ export default function AdminTemplatesPage() {
 
       {/* Content View */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center p-16 text-center rounded-2xl border border-white/5 ad-surface">
+        <div className="flex flex-col items-center justify-center p-16 text-center rounded-2xl border border-white/5 sp-admin-surface">
           <RefreshCw className="w-8 h-8 text-blue-400 animate-spin mb-3" />
           <p className="text-xs font-bold text-slate-300">Loading user email templates...</p>
         </div>
       ) : displayedTemplates.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-16 text-center rounded-2xl border border-white/5 ad-surface">
+        <div className="flex flex-col items-center justify-center p-16 text-center rounded-2xl border border-white/5 sp-admin-surface">
           <FileText className="w-10 h-10 text-slate-600 mb-3" />
           <h3 className="text-sm font-bold text-white">No user templates found</h3>
           <p className="text-xs text-slate-400 mt-1 max-w-sm">
@@ -296,7 +296,7 @@ export default function AdminTemplatesPage() {
           {displayedTemplates.map((template) => (
             <div
               key={template.id}
-              className="flex flex-col justify-between rounded-2xl border border-white/5 ad-surface p-5 hover:border-white/15 transition-all group shadow-xl"
+              className="flex flex-col justify-between rounded-2xl border border-white/5 sp-admin-surface p-5 hover:border-white/15 transition-all group shadow-xl"
             >
               <div className="space-y-3">
                 {/* Workspace & Risk Badge */}
@@ -372,11 +372,11 @@ export default function AdminTemplatesPage() {
         </div>
       ) : (
         /* Table View */
-        <div className="overflow-hidden rounded-2xl border border-white/5 ad-surface shadow-2xl">
+        <div className="overflow-hidden rounded-2xl border border-white/5 sp-admin-surface shadow-2xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/5 ad-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-white/5 sp-admin-inset text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <th className="p-4">Template & Subject</th>
                   <th className="p-4">Owner / Workspace</th>
                   <th className="p-4">Safety Score</th>
@@ -466,14 +466,14 @@ export default function AdminTemplatesPage() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="inline-flex items-center gap-1 rounded-xl border border-white/10 ad-surface px-3 py-1.5 font-bold hover:bg-white/5 disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-white/10 sp-admin-surface px-3 py-1.5 font-bold hover:bg-white/5 disabled:opacity-40 transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" /> Previous
             </button>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="inline-flex items-center gap-1 rounded-xl border border-white/10 ad-surface px-3 py-1.5 font-bold hover:bg-white/5 disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-white/10 sp-admin-surface px-3 py-1.5 font-bold hover:bg-white/5 disabled:opacity-40 transition-colors"
             >
               Next <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -484,9 +484,9 @@ export default function AdminTemplatesPage() {
       {/* FULL SCREEN / LARGE MODAL FOR LIVE SANDBOXED HTML EMAIL PREVIEW */}
       {selectedTemplate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-5xl h-[90vh] flex flex-col rounded-3xl border border-white/10 ad-surface shadow-2xl overflow-hidden">
+          <div className="w-full max-w-5xl h-[90vh] flex flex-col rounded-3xl border border-white/10 sp-admin-surface shadow-2xl overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 ad-inset">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 sp-admin-inset">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
                   <FileText className="w-5 h-5" />
@@ -521,7 +521,7 @@ export default function AdminTemplatesPage() {
                   onClick={() => setPreviewTab("render")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     previewTab === "render"
-                      ? "ad-action font-black shadow-sm"
+                      ? "sp-admin-action font-black shadow-sm"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -532,7 +532,7 @@ export default function AdminTemplatesPage() {
                   onClick={() => setPreviewTab("code")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     previewTab === "code"
-                      ? "ad-action font-black shadow-sm"
+                      ? "sp-admin-action font-black shadow-sm"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -543,7 +543,7 @@ export default function AdminTemplatesPage() {
                   onClick={() => setPreviewTab("safety")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     previewTab === "safety"
-                      ? "ad-action font-black shadow-sm"
+                      ? "sp-admin-action font-black shadow-sm"
                       : "text-slate-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -554,7 +554,7 @@ export default function AdminTemplatesPage() {
 
               <div className="flex items-center gap-3">
                 {previewTab === "render" && (
-                  <div className="flex items-center border border-white/10 rounded-xl ad-inset p-0.5">
+                  <div className="flex items-center border border-white/10 rounded-xl sp-admin-inset p-0.5">
                     <button
                       onClick={() => setPreviewDevice("desktop")}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
@@ -599,7 +599,7 @@ export default function AdminTemplatesPage() {
             </div>
 
             {/* Modal Body / Tab Content */}
-            <div className="flex-1 overflow-y-auto p-6 ad-inset flex flex-col items-center justify-start">
+            <div className="flex-1 overflow-y-auto p-6 sp-admin-inset flex flex-col items-center justify-start">
               {previewTab === "render" ? (
                 <div
                   className={`w-full transition-all duration-300 h-full flex flex-col items-center ${
@@ -617,21 +617,21 @@ export default function AdminTemplatesPage() {
                 </div>
               ) : previewTab === "code" ? (
                 <div className="w-full max-w-4xl h-full flex flex-col">
-                  <div className="rounded-2xl border border-white/5 ad-inset p-4 font-mono text-xs text-amber-200 overflow-auto flex-1 leading-relaxed shadow-xl">
+                  <div className="rounded-2xl border border-white/5 sp-admin-inset p-4 font-mono text-xs text-amber-200 overflow-auto flex-1 leading-relaxed shadow-xl">
                     <pre className="whitespace-pre-wrap">{selectedTemplate.htmlContent}</pre>
                   </div>
                 </div>
               ) : (
                 /* Safety & Spam Audit Tab */
                 <div className="w-full max-w-3xl space-y-6">
-                  <div className="rounded-2xl border border-white/5 ad-surface p-6 space-y-4 shadow-xl">
+                  <div className="rounded-2xl border border-white/5 sp-admin-surface p-6 space-y-4 shadow-xl">
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 text-amber-400" />
                       Content Safety & Anti-Spam Analysis
                     </h3>
 
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="p-4 rounded-xl ad-inset border border-white/5">
+                      <div className="p-4 rounded-xl sp-admin-inset border border-white/5">
                         <span className="text-[10px] text-slate-400 font-bold uppercase">Spam Risk Score</span>
                         <div
                           className={`text-2xl font-black mt-1 font-mono ${
@@ -649,7 +649,7 @@ export default function AdminTemplatesPage() {
                         </span>
                       </div>
 
-                      <div className="p-4 rounded-xl ad-inset border border-white/5">
+                      <div className="p-4 rounded-xl sp-admin-inset border border-white/5">
                         <span className="text-[10px] text-slate-400 font-bold uppercase">Unsubscribe Tag</span>
                         <div className="text-lg font-black mt-1 flex items-center gap-2">
                           {selectedTemplate.safety.hasUnsubscribe ? (
@@ -698,7 +698,7 @@ export default function AdminTemplatesPage() {
                           {selectedTemplate.variables.map((variable) => (
                             <span
                               key={variable}
-                              className="px-2.5 py-1 rounded-lg ad-inset border border-white/10 text-xs font-mono text-amber-400 font-bold"
+                              className="px-2.5 py-1 rounded-lg sp-admin-inset border border-white/10 text-xs font-mono text-amber-400 font-bold"
                             >
                               {`{{${variable}}}`}
                             </span>
