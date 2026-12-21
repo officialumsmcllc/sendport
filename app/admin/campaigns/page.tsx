@@ -361,7 +361,7 @@ export default function AdminCampaignsPage() {
                 </span>
               </div>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Automatically monitors MX responses (421 vs 250) and paces dispatch velocity to protect dedicated IP <code className="text-emerald-300 font-mono">45.59.103.242</code> from Google/Yahoo spam penalties.
+                Automatically monitors MX responses (421 vs 250) and paces dispatch velocity to protect dedicated IP <code className="text-emerald-300 font-mono">165.140.241.63</code> from Google/Yahoo spam penalties.
               </p>
             </div>
           </div>

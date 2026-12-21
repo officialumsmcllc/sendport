@@ -1,3 +1,4 @@
+import { mtaConfig } from "@/lib/email/mta";
 
 
 /**
@@ -347,18 +348,18 @@ export async function sendEmailEngine(options: SendEmailOptions): Promise<SendEm
   let deliveryStatus: "DELIVERED" | "BOUNCED" | "FAILED" | "QUEUED" = "FAILED";
   let bounceType: "HARD" | "SOFT" | null = null;
   let deliveryError: string | null = null;
-  let dispatchIp: string = "45.59.103.242";
+  let dispatchIp: string = "165.140.241.63";
 
   // 6. Direct Outbound Email Delivery via Dedicated Autonomous VPS MTA Server
-  // Host: mail.getsendport.com (Dedicated IP: 45.59.103.242)
-  const mtaServerUrl = process.env.MTA_SERVER_URL || "http://mail.getsendport.com";
-  const mtaSecretKey = process.env.MTA_SECRET_KEY || "sendport_mta_master_secret_key_2026";
+  // Host: mail.getsendport.com (Dedicated IP: 165.140.241.63)
 
   const parsedFrom = parseFromHeader(options.from);
   const cleanFromAddress = parsedFrom.address || parsedFrom.email || senderEmail || options.from;
 
   try {
+    const { mtaServerUrl, mtaSecretKey } = mtaConfig();
     const mtaRes = await fetch(`${mtaServerUrl}/v1/deliver`, {
+      redirect: "error",
       method: "POST",
       headers: {
         "Content-Type": "application/json",

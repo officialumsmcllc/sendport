@@ -1,3 +1,4 @@
+import { mtaConfig } from "@/lib/email/mta";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isSuperAdminUser } from "@/lib/auth/admin-guard";
@@ -20,11 +21,11 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const mtaServerUrl = process.env.MTA_SERVER_URL || "http://mail.getsendport.com";
-    const mtaSecretKey = process.env.MTA_SECRET_KEY || "sendport_mta_master_secret_key_2026";
 
     try {
+      const { mtaServerUrl, mtaSecretKey } = mtaConfig();
       const res = await fetch(`${mtaServerUrl}/v1/throttle-status`, {
+        redirect: "error",
         headers: { "X-MTA-Key": mtaSecretKey },
         cache: "no-store",
         signal: AbortSignal.timeout(4000),
