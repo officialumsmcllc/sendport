@@ -57,14 +57,17 @@ export async function detectDnsProvider(domain: string): Promise<{ name: string;
  */
 async function resolveTxtWithFallback(hostname: string): Promise<string[]> {
   const results: string[] = [];
+  let answered = false;
 
   // Tier 1: Local Node.js DNS resolver
   try {
     const txtRecords = await dns.resolveTxt(hostname);
+    answered = true;
     for (const chunk of txtRecords) {
       results.push(chunk.join(""));
     }
-  } catch {
+  } catch (err) {
+    answered = ["ENODATA", "ENOTFOUND"].includes((err as NodeJS.ErrnoException).code || "");
     // Fallback to DoH
   }
 
@@ -81,10 +84,11 @@ async function resolveTxtWithFallback(hostname: string): Promise<string[]> {
       );
       if (response.ok) {
         const data = await response.json();
+        if (data.Status === 0 || data.Status === 3) answered = true;
         if (data.Answer && Array.isArray(data.Answer)) {
           for (const item of data.Answer) {
-            if (item.data) {
-              results.push(item.data.replace(/^"|"$/g, "").replace(/\\"/g, '"'));
+            if (item.type === 16 && item.data) {
+              results.push(item.data.replace(/"\s*"/g, "").replace(/^"|"$/g, "").replace(/\\"/g, '"'));
             }
           }
         }
@@ -101,10 +105,11 @@ async function resolveTxtWithFallback(hostname: string): Promise<string[]> {
       );
       if (gRes.ok) {
         const data = await gRes.json();
+        if (data.Status === 0 || data.Status === 3) answered = true;
         if (data.Answer && Array.isArray(data.Answer)) {
           for (const item of data.Answer) {
-            if (item.data) {
-              results.push(item.data.replace(/^"|"$/g, "").replace(/\\"/g, '"'));
+            if (item.type === 16 && item.data) {
+              results.push(item.data.replace(/"\s*"/g, "").replace(/^"|"$/g, "").replace(/\\"/g, '"'));
             }
           }
         }
@@ -112,6 +117,7 @@ async function resolveTxtWithFallback(hostname: string): Promise<string[]> {
     } catch {}
   }
 
+  if (!answered && !results.length) throw new Error("DNS temporarily unavailable");
   return results;
 }
 
@@ -119,6 +125,25 @@ async function resolveTxtWithFallback(hostname: string): Promise<string[]> {
  * Verifies DKIM, SPF, DMARC, and MX records for a customer domain.
  * Enforces RFC 7208 single SPF record rule and auto-generates merged records when conflicts exist.
  */
+export function matchesDkim(records: string[], expected: string) {
+  const keys = records.filter(r => /(?:^|;)\s*p=/i.test(r));
+  const value = (r: string) => r.match(/(?:^|;)\s*p=([^;]*)/i)?.[1].replace(/\s/g, "");
+  const wanted = value(expected) ?? expected.replace(/\s/g, "");
+  return !!wanted && keys.length === 1 && value(keys[0]) === wanted &&
+    !/(?:^|;)\s*k=(?!rsa\s*(?:;|$))/i.test(keys[0]);
+}
+
+export function senderSpf(records: string[]) {
+  const terms = records[0]?.trim().split(/\s+/).slice(1) ?? [];
+  const end = terms.findIndex(t => /^[+?~-]?all$/i.test(t));
+  const active = end < 0 ? terms : terms.slice(0, end);
+  const authorized = records.length === 1 && active.some(t =>
+    /^\+?(?:include:(?:mail\.)?getsendport\.com\.?|ip4:165\.140\.241\.63(?:\/32)?)$/i.test(t));
+  const suggestion = records.length > 1 ? "" : authorized ? records[0] :
+    ["v=spf1", "include:mail.getsendport.com", ...(records.length ? terms : ["~all"])].join(" ");
+  return { authorized, suggestion };
+}
+
 export async function verifyDomainDns(
   domainName: string,
   dkimSelector: string = "sendport",
@@ -144,76 +169,18 @@ export async function verifyDomainDns(
     // 1. Verify DKIM TXT Record
     const dkimRecords = await resolveTxtWithFallback(dkimHostname);
     result.recordsFound.dkim = dkimRecords;
-    for (const record of dkimRecords) {
-      if (
-        (record.includes("v=DKIM1") || record.includes("k=rsa")) &&
-        (record.includes(expectedPublicKey.substring(0, 30)) || record.includes("p="))
-      ) {
-        result.isDkimValid = true;
-        break;
-      }
-    }
+    result.isDkimValid = matchesDkim(dkimRecords, expectedPublicKey);
 
     // 2. Deep SPF Record Verification & RFC 7208 Conflict Detection
     const rootTxtRecords = await resolveTxtWithFallback(cleanDomain);
-    const spfRecords = rootTxtRecords.filter((r) => r.trim().startsWith("v=spf1"));
+    const spfRecords = rootTxtRecords.filter((r) => /^v=spf1(?:\s|$)/i.test(r.trim()));
     result.recordsFound.spf = spfRecords;
 
-    if (spfRecords.length > 1) {
-      // VIOLATION: Multiple SPF records found! RFC 7208 strictly forbids this and Gmail/Yahoo reject mail with PermError
-      result.multipleSpfDetected = true;
-      result.isSpfValid = false;
-
-      const mechanisms = new Set<string>();
-      mechanisms.add("include:mail.getsendport.com");
-
-      for (const rec of spfRecords) {
-        const parts = rec.trim().split(/\s+/);
-        for (const p of parts) {
-          const lower = p.toLowerCase();
-          if (
-            lower === "v=spf1" ||
-            lower === "~all" ||
-            lower === "-all" ||
-            lower === "?all" ||
-            lower === "+all"
-          ) {
-            continue;
-          }
-          mechanisms.add(p);
-        }
-      }
-
-      const merged = `v=spf1 ${Array.from(mechanisms).join(" ")} ~all`;
-      result.suggestedMergedSpf = merged;
-      result.spfWarning = `Multiple SPF records detected (${spfRecords.length} found). RFC 7208 forbids having more than 1 SPF record. Gmail, Yahoo, and Outlook reject emails with SPF PermError. Please delete existing separate records and replace with the single merged record.`;
-    } else if (spfRecords.length === 1) {
-      result.multipleSpfDetected = false;
-      const rec = spfRecords[0];
-      if (
-        rec.includes("mail.getsendport.com") ||
-        rec.includes("165.140.241.63") ||
-        rec.includes("getsendport.com")
-      ) {
-        result.isSpfValid = true;
-      } else {
-        result.isSpfValid = false;
-        result.spfWarning = "An SPF record exists on your domain, but it does not authorize SendPort (missing 'include:mail.getsendport.com').";
-        const existingParts = rec
-          .trim()
-          .split(/\s+/)
-          .filter((p) => !p.startsWith("v=spf1") && !p.endsWith("all"));
-        const mergedParts = Array.from(
-          new Set(["include:mail.getsendport.com", ...existingParts])
-        );
-        result.suggestedMergedSpf = `v=spf1 ${mergedParts.join(" ")} ~all`;
-      }
-    } else {
-      result.multipleSpfDetected = false;
-      result.isSpfValid = false;
-      result.suggestedMergedSpf = "v=spf1 include:mail.getsendport.com ~all";
-      result.spfWarning = "No SPF record found on domain. Add the TXT record to authorize outbound sending.";
-    }
+    const spf = senderSpf(spfRecords);
+    result.isSpfValid = spf.authorized;
+    result.multipleSpfDetected = spfRecords.length > 1;
+    result.suggestedMergedSpf = spf.suggestion;
+    if (!spf.authorized) result.spfWarning = "Open DNS setup to review your SPF record.";
 
     // 3. Verify DMARC TXT Record on _dmarc.domain.com (RFC 7489 Single Record Compliance)
     const dmarcRecords = await resolveTxtWithFallback(dmarcHostname);
@@ -299,82 +266,21 @@ export async function inspectDomainDnsHealth(
   ]);
 
   // 3. SPF Analysis
-  const spfRecords = rootTxtRecords.filter((r) => r.trim().startsWith("v=spf1"));
+  const spfRecords = rootTxtRecords.filter((r) => /^v=spf1(?:\s|$)/i.test(r.trim()));
   const multipleSpf = spfRecords.length > 1;
   let spfStatus: "PASS" | "CONFLICT_MULTIPLE" | "MISSING" | "UNAUTHORIZED" = "MISSING";
-  let suggestedMergedSpf = "v=spf1 include:mail.getsendport.com ~all";
-  let spfWarning: string | undefined;
-  const spfSteps: string[] = [];
-
-  if (multipleSpf) {
-    spfStatus = "CONFLICT_MULTIPLE";
-    const mechanisms = new Set<string>();
-    mechanisms.add("include:mail.getsendport.com");
-    for (const rec of spfRecords) {
-      const parts = rec.trim().split(/\s+/);
-      for (const p of parts) {
-        const lower = p.toLowerCase();
-        if (
-          lower === "v=spf1" ||
-          lower === "~all" ||
-          lower === "-all" ||
-          lower === "?all" ||
-          lower === "+all"
-        ) {
-          continue;
-        }
-        mechanisms.add(p);
-      }
-    }
-    suggestedMergedSpf = `v=spf1 ${Array.from(mechanisms).join(" ")} ~all`;
-    spfWarning = `FATAL DELIVERABILITY CONFLICT: You have ${spfRecords.length} separate SPF records in your ${dnsProvider.name} DNS. RFC 7208 strictly permits only ONE SPF record per domain. Having multiple records triggers 'SPF PermError', causing Google and Yahoo to reject emails with '550 5.7.1 UnsolicitedMessageError'.`;
-
-    spfSteps.push(`Open your DNS manager on ${dnsProvider.name}.`);
-    spfSteps.push(`Locate all TXT records starting with 'v=spf1'.`);
-    spfSteps.push(`Delete the extra duplicate TXT records.`);
-    spfSteps.push(`Update the remaining single SPF TXT record value to: ${suggestedMergedSpf}`);
-  } else if (spfRecords.length === 1) {
-    const rec = spfRecords[0];
-    const isAuth =
-      rec.includes("mail.getsendport.com") ||
-      rec.includes("165.140.241.63") ||
-      rec.includes("getsendport.com");
-    if (isAuth) {
-      spfStatus = "PASS";
-      suggestedMergedSpf = rec;
-    } else {
-      spfStatus = "UNAUTHORIZED";
-      spfWarning = `Your SPF record does not include SendPort's mail server ('include:mail.getsendport.com').`;
-      const existingParts = rec
-        .trim()
-        .split(/\s+/)
-        .filter((p) => !p.startsWith("v=spf1") && !p.endsWith("all"));
-      const mergedParts = Array.from(
-        new Set(["include:mail.getsendport.com", ...existingParts])
-      );
-      suggestedMergedSpf = `v=spf1 ${mergedParts.join(" ")} ~all`;
-      spfSteps.push(`Edit the TXT record starting with 'v=spf1' in ${dnsProvider.name}.`);
-      spfSteps.push(`Replace value with: ${suggestedMergedSpf}`);
-    }
-  } else {
-    spfStatus = "MISSING";
-    spfWarning = `No SPF TXT record found on ${cleanDomain}. Outbound emails will fail authentication.`;
-    spfSteps.push(`Add a new TXT record on ${dnsProvider.name}.`);
-    spfSteps.push(`Host/Name: @ (or leave blank).`);
-    spfSteps.push(`Value: ${suggestedMergedSpf}`);
-  }
+  const {authorized, suggestion: suggestedMergedSpf} = senderSpf(spfRecords);
+  spfStatus = multipleSpf ? "CONFLICT_MULTIPLE" : authorized ? "PASS" : spfRecords.length ? "UNAUTHORIZED" : "MISSING";
+  const spfWarning = multipleSpf ? "Combine your SPF records into one before adding Sendport." :
+    authorized ? undefined : spfRecords.length ? "Update your existing SPF record." : "Add an SPF record.";
+  const spfSteps = spfWarning ? [spfWarning] : [];
 
   // 4. DKIM Analysis
   let dkimStatus: "PASS" | "MISSING" | "MISMATCH" = "MISSING";
   let dkimWarning: string | undefined;
   const dkimSteps: string[] = [];
 
-  const validDkimRecord = dkimRecords.find(
-    (r) =>
-      (r.includes("v=DKIM1") || r.includes("k=rsa")) &&
-      (r.includes(expectedPublicKey.substring(0, 30)) || r.includes("p="))
-  );
-
+  const validDkimRecord = matchesDkim(dkimRecords, expectedPublicKey);
   if (validDkimRecord) {
     dkimStatus = "PASS";
   } else if (dkimRecords.length > 0) {

@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
     );
 
     // Sync DB status
-    const isNowVerified = report.healthScore === 100 && !report.hasFatalConflict;
+    const isNowVerified = report.spf.status === "PASS" && report.dkim.status === "PASS" && !report.hasFatalConflict;
     await prisma.domain.update({
       where: { id: domain.id },
       data: {
@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
         verifiedAt: isNowVerified ? (domain.verifiedAt || new Date()) : domain.verifiedAt,
         lastCheckedAt: new Date(),
       },
-    }).catch(() => {});
+    });
 
     return NextResponse.json({
       success: true,
@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
       domain.dkimPublicKey
     );
 
-    const isNowVerified = report.healthScore === 100 && !report.hasFatalConflict;
+    const isNowVerified = report.spf.status === "PASS" && report.dkim.status === "PASS" && !report.hasFatalConflict;
     await prisma.domain.update({
       where: { id: domain.id },
       data: {
@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
         verifiedAt: isNowVerified ? (domain.verifiedAt || new Date()) : domain.verifiedAt,
         lastCheckedAt: new Date(),
       },
-    }).catch(() => {});
+    });
 
     return NextResponse.json({
       success: true,

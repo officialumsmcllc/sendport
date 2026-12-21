@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       domain.dkimPublicKey
     );
 
-    // Update status in DB strictly based on valid DNS records
+    if (dnsResult.errors?.length) return NextResponse.json({error:"DNS temporarily unavailable. Please try again."}, {status:503});
     const isNowVerified = Boolean(dnsResult.allValid);
     const updated = await prisma.domain.update({
       where: { id: domain.id },
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       recordsFound: dnsResult.recordsFound,
       message: isNowVerified
         ? "Domain DNS verified successfully! You can now send emails from this domain."
-        : dnsResult.dmarcWarning || dnsResult.spfWarning || "DNS records are still propagating or incomplete. Please ensure you have added the TXT records to your DNS provider (Cloudflare, Namecheap, GoDaddy).",
+        : !dnsResult.isDkimValid ? "Open DNS setup to check the full DKIM key." : dnsResult.dmarcWarning || dnsResult.spfWarning || "DNS records are still propagating or incomplete. Please ensure you have added the TXT records to your DNS provider (Cloudflare, Namecheap, GoDaddy).",
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

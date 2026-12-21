@@ -140,43 +140,31 @@ const emailFooter = `
 /**
  * 1. Welcome Onboarding Email (Signup)
  */
+function onboardingEmail(title: string, description: string, action: string, url: string, note: string, code?: string) {
+  const escape = (v: string) => v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#f3f6fc">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f3f6fc"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="max-width:520px;border:1px solid #dce4ef;border-radius:16px">
+<tr><td style="padding:26px 28px;border-bottom:1px solid #e5eaf3;font:bold 22px Arial,sans-serif;color:#2457df">Sendport</td></tr>
+<tr><td style="padding:28px;font:16px/25px Arial,sans-serif;color:#40516c">
+<h1 style="margin:0 0 14px;font:bold 25px/32px Arial,sans-serif;color:#112347">${escape(title)}</h1>
+<p style="margin:0 0 22px">${escape(description)}</p>
+${code ? `<div dir="ltr" style="margin-bottom:22px;background:#eef4ff;border-radius:10px;text-align:center;color:#153a94;font:bold 30px/72px monospace;letter-spacing:5px">${escape(code)}</div>` : ""}
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#2457df" style="border-radius:8px;padding:13px 22px"><a href="${escape(url)}" style="color:#fff;text-decoration:none;font:bold 16px Arial,sans-serif">${escape(action)}</a></td></tr></table>
+<p style="margin:22px 0 0;color:#546580;font:14px/22px Arial,sans-serif">${escape(note)}</p></td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #e5eaf3;font:14px Arial,sans-serif"><a style="color:#2457df" href="https://getsendport.com/docs">Sendport documentation</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 export async function sendWelcomeEmail(user: { email: string; name?: string | null }): Promise<boolean> {
-  const name = user.name || "Developer";
-  const html = `
-${emailHeader}
-  <h2 style="color: #ffffff; font-size: 22px; font-weight: 800; margin-top: 0; margin-bottom: 12px;">Welcome to Sendport, ${name}! 🚀</h2>
-  <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin-bottom: 20px;">
-    Your developer account and workspace have been provisioned. You can now add your sending domains, generate 2048-bit RSA DKIM records, and dispatch transactional emails with sub-10ms latency.
-  </p>
-
-  <div style="background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; margin: 24px 0;">
-    <p style="margin: 0 0 10px 0; font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;">Your Free Starter Plan Includes:</p>
-    <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #cbd5e1; line-height: 1.8;">
-      <li><strong>100 Free Emails / Day</strong> (3,000 / month)</li>
-      <li>Custom Domain Authentication (DKIM + SPF + DMARC)</li>
-      <li>Instant SMTP Relay (Ports 587 &amp; 465)</li>
-      <li>High-speed REST API with Node.js, Python &amp; cURL examples</li>
-      <li>Real-time Open &amp; Click Telemetry</li>
-    </ul>
-  </div>
-
-  <div style="text-align: center; margin: 28px 0 20px 0;">
-    <a href="https://getsendport.com/dashboard" style="background: #0284c7; color: #ffffff; padding: 13px 28px; font-size: 14px; font-weight: 800; text-decoration: none; border-radius: 10px; display: inline-block; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);">
-      Launch Your Dashboard &rarr;
-    </a>
-  </div>
-
-  <p style="color: #64748b; font-size: 12px; text-align: center; margin: 0;">
-    Need help setting up DNS? Check our <a href="https://getsendport.com/docs" style="color: #38bdf8;">Integration Documentation</a> or reply to this message.
-  </p>
-${emailFooter}
-  `;
-
-  return sendSystemEmail({
-    to: user.email,
-    subject: "Welcome to Sendport — Start sending emails in seconds! 🚀",
-    html,
-  });
+  const title = "Welcome to Sendport";
+  const intro = "Your workspace is ready. Connect the domain you use for email so recipients can verify who sent it.";
+  const url = "https://getsendport.com/dashboard/domains";
+  const note = "Have your DNS login handy. We’ll show you which records to add or update. Once verified, send a test from the API playground.";
+  return sendSystemEmail({ to: user.email, subject: title,
+    html: onboardingEmail(title, intro, "Set up my domain", url, note),
+    text: [title, intro, url, note].join("\n\n") });
 }
 
 /**
@@ -352,41 +340,13 @@ export async function sendEmailVerificationEmail(
   verificationCode: string,
   verifyUrl?: string
 ): Promise<boolean> {
-  const name = user.name || "Developer";
-  const actionUrl = verifyUrl || `https://getsendport.com/login?verify=${encodeURIComponent(user.email)}`;
-
-  const html = `
-${emailHeader}
-  <div style="display: inline-block; background: #0c4a6e; color: #38bdf8; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
-    ✉️ Verify Your Email
-  </div>
-  <h2 style="color: #ffffff; font-size: 22px; font-weight: 800; margin-top: 0; margin-bottom: 12px;">Welcome to Sendport, ${name}!</h2>
-  <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin-bottom: 20px;">
-    Please verify your email address to complete your account setup and activate your developer sending credentials.
-  </p>
-
-  <div style="text-align: center; margin: 24px 0;">
-    <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">Your 6-Digit Verification Code</p>
-    <span style="font-size: 32px; font-weight: 900; letter-spacing: 8px; color: #38bdf8; background: #111827; border: 1px solid #1f2937; padding: 14px 28px; border-radius: 12px; display: inline-block;">${verificationCode}</span>
-  </div>
-
-  <div style="text-align: center; margin: 24px 0 20px 0;">
-    <a href="${actionUrl}" style="background: #0284c7; color: #ffffff; padding: 12px 26px; font-size: 14px; font-weight: 800; text-decoration: none; border-radius: 10px; display: inline-block;">
-      Confirm &amp; Log In &rarr;
-    </a>
-  </div>
-
-  <p style="color: #64748b; font-size: 12px; text-align: center; margin: 0;">
-    This verification code will expire in 24 hours. If you did not create a Sendport account, please disregard this email.
-  </p>
-${emailFooter}
-  `;
-
-  return sendSystemEmail({
-    to: user.email,
-    subject: `Confirm your Sendport account — Code: ${verificationCode}`,
-    html,
-  });
+  const actionUrl = verifyUrl || `https://getsendport.com/signup?verify=${encodeURIComponent(user.email)}`;
+  const title = "Verify your email address";
+  const intro = "Enter this six-digit code on the Sendport verification page to finish setting up your account.";
+  const note = "Keep this code private. If you didn’t request it, you can ignore this email.";
+  return sendSystemEmail({ to: user.email, subject: "Verify your Sendport email address",
+    html: onboardingEmail(title, intro, "Open verification page", actionUrl, note, verificationCode),
+    text: [intro, verificationCode, actionUrl, note].join("\n\n") });
 }
 
 /**

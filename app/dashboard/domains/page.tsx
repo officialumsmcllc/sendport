@@ -14,13 +14,11 @@ import {
   Copy,
   Check,
   ShieldCheck,
-  ShieldAlert,
   Activity,
   Trash2,
   Zap,
   ArrowRight,
   Sparkles,
-  ExternalLink,
 } from "lucide-react";
 import type { DnsDiagnosticReport } from "@/types/dns";
 
@@ -57,12 +55,9 @@ export default function DomainsPage() {
   });
   const [newDomainName, setNewDomainName] = useState("");
   const [addingDomain, setAddingDomain] = useState(false);
-  const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [scanAllVerifying, setScanAllVerifying] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [bannerNotice, setBannerNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const [spfConflictAlert, setSpfConflictAlert] = useState<{ domain: string; warning: string; mergedSpf?: string } | null>(null);
-  const [dmarcConflictAlert, setDmarcConflictAlert] = useState<{ domain: string; warning: string; mergedDmarc?: string } | null>(null);
   const [diagnosticReport, setDiagnosticReport] = useState<DnsDiagnosticReport | null>(null);
   const [inspectingReport, setInspectingReport] = useState(false);
   const [bimiUploading, setBimiUploading] = useState(false);
@@ -117,7 +112,7 @@ export default function DomainsPage() {
 
   const fetchDomains = async () => {
     try {
-      setLoading(true);
+      if (!domains.length) setLoading(true);
       const res = await fetch("/api/v1/domains");
       if (res.ok) {
         const data = await res.json();
@@ -141,17 +136,12 @@ export default function DomainsPage() {
             spfValid: d.isSpfValid || false,
             dkimValid: d.isDkimValid || false,
             dmarcValid: d.isDmarcValid || false,
-            verifiedAt: d.verifiedAt ? new Date(d.verifiedAt).toLocaleDateString() : "Pending DNS",
+            isBimiValid: d.isBimiValid, bimiRecord: d.bimiRecord,
+            verifiedAt: d.status === "VERIFIED" && d.verifiedAt ? new Date(d.verifiedAt).toLocaleDateString() : "—",
           }));
           setDomains(mapped);
 
-          // Keep selectedDomain synced with latest data if modal is open
-          if (selectedDomain) {
-            const updatedSelected = mapped.find((m) => m.id === selectedDomain.id);
-            if (updatedSelected) {
-              setSelectedDomain(updatedSelected);
-            }
-          }
+          setSelectedDomain(prev => prev ? mapped.find(m => m.id === prev.id) ?? prev : null);
         }
       }
     } catch (e) {
@@ -165,104 +155,52 @@ export default function DomainsPage() {
     fetchDomains();
   }, []);
 
-  const handleCopy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
-  };
-
-  const handleVerifyDomain = async (dom: DomainItem) => {
-    setVerifyingId(dom.id);
+  const [copyError, setCopyError] = useState(false);
+  const handleCopy = async (text: string, key: string) => {
     try {
-      const res = await fetch("/api/v1/domains/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ domainId: dom.id }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        if (data.multipleSpfDetected) {
-          setSpfConflictAlert({
-            domain: dom.name,
-            warning: data.spfWarning || "Multiple SPF records detected. Google will block your emails with SPF PermError.",
-            mergedSpf: data.suggestedMergedSpf,
-          });
-        } else {
-          setSpfConflictAlert(null);
-        }
-
-        if (data.multipleDmarcDetected) {
-          setDmarcConflictAlert({
-            domain: dom.name,
-            warning: data.dmarcWarning || "Multiple DMARC records detected. Google and Yahoo will fail DMARC and send your emails to Spam.",
-            mergedDmarc: data.suggestedMergedDmarc,
-          });
-        } else {
-          setDmarcConflictAlert(null);
-        }
-        const isNowVerified = data.status === "VERIFIED" || (data.isSpfValid && data.isDkimValid);
-        setBannerNotice({
-          type: isNowVerified ? "success" : "error",
-          message: data.message || (isNowVerified ? `Domain '${dom.name}' verified successfully!` : "DNS records are still propagating or incomplete."),
-        });
-        await fetchDomains();
-      } else {
-        setBannerNotice({
-          type: "error",
-          message: data.error || "Failed to verify DNS records.",
-        });
-      }
-    } catch {
-      setBannerNotice({
-        type: "error",
-        message: "Network error checking DNS verification.",
-      });
-    } finally {
-      setVerifyingId(null);
-    }
+      await navigator.clipboard.writeText(text);
+      setCopyError(false);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch { setCopyError(true); }
   };
 
-  const fetchLiveDiagnostics = async (domainId: string) => {
-    try {
-      setInspectingReport(true);
-      const res = await fetch(`/api/v1/domains/inspect?domainId=${domainId}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.report) {
-          setDiagnosticReport(data.report);
-          if (data.report.spf?.multipleDetected) {
-            setSpfConflictAlert({
-              domain: data.report.domain,
-              warning: data.report.spf.warningMessage || "Multiple SPF records detected in live DNS.",
-              mergedSpf: data.report.spf.suggestedMergedRecord,
-            });
-          }
-          if (data.report.dmarc?.multipleDetected) {
-            setDmarcConflictAlert({
-              domain: data.report.domain,
-              warning: data.report.dmarc.warningMessage || "Multiple DMARC records detected in live DNS.",
-              mergedDmarc: data.report.dmarc.suggestedMergedRecord,
-            });
-          }
-        }
-      }
-    } catch (err) {
-      console.error("Diagnostic inspection failed:", err);
-    } finally {
-      setInspectingReport(false);
-    }
+  const latest = React.useRef(0);
+  const check = async (id: string) => {
+    const res = await fetch("/api/v1/domains/inspect?domainId=" + encodeURIComponent(id), { cache: "no-store" });
+    if (!res.ok) throw Error("DNS check failed");
+    const {report} = await res.json();
+    if (!report) throw Error("No report");
+    return report as DnsDiagnosticReport;
   };
-
-  const handleSelectDomain = (dom: DomainItem) => {
+  const handleSelectDomain = async (dom: DomainItem) => {
+    const request = ++latest.current;
+    setBannerNotice(null);
+    setBimiNotice(null);
+    setCopyError(false);
     setSelectedDomain(dom);
     setDiagnosticReport(null);
-    fetchLiveDiagnostics(dom.id);
+    setInspectingReport(true);
+    try {
+      const report = await check(dom.id);
+      if (latest.current !== request) return;
+      setDiagnosticReport(report);
+      await fetchDomains();
+    } catch {
+      if (latest.current === request) setBannerNotice({type:"error",message:"DNS lookup failed. Check again before editing records."});
+    } finally {
+      if (latest.current === request) setInspectingReport(false);
+    }
   };
-
   const handleScanAll = async () => {
     setScanAllVerifying(true);
-    await fetchDomains();
-    setScanAllVerifying(false);
+    try {
+      const results = await Promise.allSettled(domains.map(d => check(d.id)));
+      await fetchDomains();
+      const errors = results.filter(r => r.status === "rejected").length;
+      setBannerNotice(errors ? {type:"error", message:"Some DNS checks failed. Open DNS setup to retry."} :
+        {type:"success", message:"DNS checks complete. Open DNS setup for any pending domain."});
+    } finally { setScanAllVerifying(false); }
   };
 
   const handleDeleteDomain = async (dom: DomainItem) => {
@@ -320,7 +258,7 @@ export default function DomainsPage() {
           verifiedAt: "Pending DNS verification",
         };
         setDomains((prev) => [newDom, ...prev]);
-        setSelectedDomain(newDom);
+        handleSelectDomain(newDom);
         setShowAddModal(false);
         setNewDomainName("");
         fetchDomains();
@@ -442,17 +380,27 @@ export default function DomainsPage() {
               <Plus className="w-3.5 h-3.5" /> Add Your First Domain
             </button>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
+        ) : (<>
+          <div className="divide-y divide-slate-200 lg:hidden">
+            {domains.map(d => <div key={d.id} className="p-4 space-y-3">
+              <strong className="block break-all">{d.name}</strong>
+              <p className="text-sm text-slate-600">{d.status==="VERIFIED"?"Verified":"Setup incomplete"} · SPF {d.spfValid?"✓":"pending"} · DKIM {d.dkimValid?"✓":"pending"}</p>
+              <div className="flex justify-between">
+                <button onClick={()=>handleSelectDomain(d)} className="bg-blue-600 text-white px-4 py-2 rounded-lg">{d.status==="VERIFIED"?"View DNS":"Set up DNS"}</button>
+                <button aria-label={"Remove "+d.name} className="px-3" onClick={()=>handleDeleteDomain(d)}><Trash2 size={16}/></button>
+              </div>
+            </div>)}
+          </div>
+          <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-5 py-3">Domain</th>
                   <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">DKIM (2048-bit)</th>
-                  <th className="px-5 py-3">SPF & DMARC</th>
+                  <th className="px-5 py-3">DKIM</th>
+                  <th className="px-5 py-3">SPF</th>
                   <th className="px-5 py-3">BIMI Logo</th>
-                  <th className="px-5 py-3">Verified Date</th>
+                  <th className="px-5 py-3">Verified on</th>
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -479,19 +427,19 @@ export default function DomainsPage() {
                       )}
                     </td>
                     <td className="px-5 py-4">
-                      {dom.status === "VERIFIED" || dom.dkimValid ? (
+                      {dom.dkimValid ? (
                         <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                          <ShieldCheck className="w-3.5 h-3.5" /> 2048-bit RSA Active
+                          <ShieldCheck className="w-3.5 h-3.5" /> Verified
                         </span>
                       ) : (
-                        <span className="text-slate-400">DNS record pending</span>
+                        <span className="text-slate-400">Needs setup</span>
                       )}
                     </td>
                     <td className="px-5 py-4">
-                      {dom.status === "VERIFIED" || dom.spfValid ? (
-                        <span className="text-slate-700 font-mono text-[11px]">v=spf1 ~all (Pass)</span>
+                      {dom.spfValid ? (
+                        <span className="text-slate-700 font-mono text-[11px]">Verified</span>
                       ) : (
-                        <span className="text-slate-400 font-mono text-[11px]">v=spf1 pending</span>
+                        <span className="text-slate-400 font-mono text-[11px]">Needs setup</span>
                       )}
                     </td>
                     <td className="px-5 py-4">
@@ -507,21 +455,12 @@ export default function DomainsPage() {
                     <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
-                          onClick={() => handleVerifyDomain(dom)}
-                          disabled={verifyingId === dom.id}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700 disabled:opacity-50"
-                          title="Verify DNS records now"
-                        >
-                          <RefreshCw className={`w-3 h-3 ${verifyingId === dom.id ? "animate-spin" : ""}`} />
-                          Verify
-                        </button>
-                        <button
                           onClick={() => handleSelectDomain(dom)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline px-2 py-1 rounded hover:bg-primary-50"
+                          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
                           title="View DNS setup and live diagnostic health"
                         >
-                          <Activity className="w-3.5 h-3.5 text-primary-500" />
-                          DNS & Health
+                          <Activity className="w-3.5 h-3.5" />
+                          {"VERIFIED" === dom.status ? "View DNS" : "Set up DNS"}
                         </button>
                         <button
                           onClick={() => handleDeleteDomain(dom)}
@@ -537,826 +476,80 @@ export default function DomainsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
-      {/* DEDICATED MANUAL DNS RECORDS MODAL */}
       {selectedDomain && (() => {
-        const cleanSelectedDomainName = selectedDomain.name.replace(/\/+$/, "");
-
-        const dkimHost = `sendport._domainkey.${cleanSelectedDomainName}`;
-        const dkimVal = selectedDomain.dkimPublicKey
-          ? (selectedDomain.dkimPublicKey.startsWith("v=DKIM1") ? selectedDomain.dkimPublicKey : `v=DKIM1; k=rsa; p=${selectedDomain.dkimPublicKey}`)
-          : "v=DKIM1; k=rsa; p=...";
-
-        const spfHost = cleanSelectedDomainName;
-        const spfVal = selectedDomain.spfRecord || "v=spf1 include:mail.getsendport.com ~all";
-
-        const dmarcHost = `_dmarc.${cleanSelectedDomainName}`;
-        const dmarcVal = selectedDomain.dmarcRecord || "v=DMARC1; p=none; rua=mailto:dmarc@getsendport.com";
-
-        const mxHost = cleanSelectedDomainName;
-        const mxVal = "inbound.getsendport.com";
-
-        return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto border border-slate-100">
-              <div className="flex items-start justify-between border-b border-slate-200 pb-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-slate-900">
-                      DNS Records for <span className="font-mono text-primary-600">{cleanSelectedDomainName}</span>
-                    </h3>
-                    {selectedDomain.status === "VERIFIED" ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" /> Verified
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 border border-amber-200">
-                        <AlertTriangle className="w-3 h-3" /> Verification Pending
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Add the following DNS records in your domain provider (e.g. Cloudflare, GoDaddy, Namecheap, Route53, Hostinger).
-                  </p>
-                </div>
-                <button
-                  onClick={() => setSelectedDomain(null)}
-                  className="text-xs font-bold text-slate-400 hover:text-slate-600 p-1"
-                >
-                  ✕ Close
-                </button>
-              </div>
-
-              {/* LIVE DNS HEALTH & CONFLICT INSPECTOR */}
-              {inspectingReport ? (
-                <div className="p-4 rounded-xl border border-primary-200 bg-primary-50/50 flex items-center justify-between animate-pulse">
-                  <div className="flex items-center gap-2.5 text-xs font-semibold text-primary-800">
-                    <RefreshCw className="w-4 h-4 animate-spin text-primary-600" />
-                    <span>Querying global DNS resolvers (Cloudflare & Google DoH) for live records...</span>
-                  </div>
-                  <span className="text-[10px] uppercase font-bold text-primary-600 bg-primary-100 px-2 py-0.5 rounded">
-                    Real-time Scan
-                  </span>
-                </div>
-              ) : diagnosticReport ? (
-                <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3.5 shadow-sm">
-                  {/* Top Bar: Score + Provider + Re-test */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className={`w-2.5 h-2.5 rounded-full ${
-                          diagnosticReport.healthStatus === "EXCELLENT"
-                            ? "bg-emerald-500"
-                            : diagnosticReport.healthStatus === "CRITICAL_CONFLICT"
-                            ? "bg-rose-500 animate-ping"
-                            : "bg-amber-500"
-                        }`}
-                      />
-                      <span className="text-xs font-bold text-slate-800">
-                        Deliverability Health:{" "}
-                        <span
-                          className={
-                            diagnosticReport.healthStatus === "EXCELLENT"
-                              ? "text-emerald-600"
-                              : diagnosticReport.healthStatus === "CRITICAL_CONFLICT"
-                              ? "text-rose-600"
-                              : "text-amber-600"
-                          }
-                        >
-                          {diagnosticReport.healthScore}/100{" "}
-                          {diagnosticReport.healthStatus === "EXCELLENT"
-                            ? "(100% Inbox Ready)"
-                            : diagnosticReport.healthStatus === "CRITICAL_CONFLICT"
-                            ? "(Critical Conflict)"
-                            : "(Action Required)"}
-                        </span>
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
-                        <Globe className="w-3 h-3 text-slate-500" />
-                        Managed on {diagnosticReport.dnsProvider?.name || "Your DNS Provider"}
-                      </span>
-                      <button
-                        onClick={() => selectedDomain && fetchLiveDiagnostics(selectedDomain.id)}
-                        disabled={inspectingReport}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-2.5 py-1 rounded-md border border-primary-200 transition-all disabled:opacity-50"
-                        title="Re-query global DNS servers in real time"
-                      >
-                        <RefreshCw className={`w-3 h-3 ${inspectingReport ? "animate-spin" : ""}`} />
-                        Re-Test Live DNS
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Vitals Summary Pills */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                    <div
-                      className={`p-2 rounded-lg border ${
-                        diagnosticReport.spf?.status === "PASS"
-                          ? "bg-emerald-50/60 border-emerald-200 text-emerald-800"
-                          : diagnosticReport.spf?.status === "CONFLICT_MULTIPLE"
-                          ? "bg-rose-50 border-rose-300 text-rose-800 font-bold"
-                          : "bg-amber-50/60 border-amber-200 text-amber-800"
-                      }`}
-                    >
-                      <div className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">SPF Status</div>
-                      <div className="font-semibold text-[11px]">
-                        {diagnosticReport.spf?.status === "PASS"
-                          ? "✅ Valid"
-                          : diagnosticReport.spf?.status === "CONFLICT_MULTIPLE"
-                          ? `🚨 Conflict (${diagnosticReport.spf?.recordsFound?.length || 0})`
-                          : "⚠️ Incomplete"}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`p-2 rounded-lg border ${
-                        diagnosticReport.dkim?.status === "PASS"
-                          ? "bg-emerald-50/60 border-emerald-200 text-emerald-800"
-                          : "bg-amber-50/60 border-amber-200 text-amber-800"
-                      }`}
-                    >
-                      <div className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">DKIM (2048-bit)</div>
-                      <div className="font-semibold text-[11px]">
-                        {diagnosticReport.dkim?.status === "PASS" ? "✅ Active" : "⚠️ Missing"}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`p-2 rounded-lg border ${
-                        diagnosticReport.dmarc?.status === "PASS"
-                          ? "bg-emerald-50/60 border-emerald-200 text-emerald-800"
-                          : diagnosticReport.dmarc?.status === "CONFLICT_MULTIPLE"
-                          ? "bg-rose-50 border-rose-300 text-rose-800 font-bold"
-                          : "bg-amber-50/60 border-amber-200 text-amber-800"
-                      }`}
-                    >
-                      <div className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">DMARC Status</div>
-                      <div className="font-semibold text-[11px]">
-                        {diagnosticReport.dmarc?.status === "PASS"
-                          ? "✅ Active"
-                          : diagnosticReport.dmarc?.status === "CONFLICT_MULTIPLE"
-                          ? `🚨 Conflict (${diagnosticReport.dmarc?.recordsFound?.length || 0})`
-                          : "⚠️ Incomplete"}
-                      </div>
-                    </div>
-
-                    <div className="p-2 rounded-lg border bg-purple-50/60 border-purple-200 text-purple-800">
-                      <div className="text-[10px] uppercase font-bold text-slate-500 mb-0.5">Inbound MX</div>
-                      <div className="font-semibold text-[11px]">
-                        {diagnosticReport.mx?.status === "CONFIGURED" ? "✅ Configured" : "Optional"}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* CRITICAL CONFLICT ACTION BOX (IF FATAL CONFLICT DETECTED) */}
-                  {diagnosticReport.hasFatalConflict && (
-                    <div className="rounded-xl border border-rose-300 bg-rose-50/80 p-4 space-y-3">
-                      <div className="flex items-center gap-2 text-rose-900 font-bold text-xs">
-                        <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
-                        <span>Action Required: Multiple Records Conflict in {diagnosticReport.dnsProvider?.name || "DNS"}</span>
-                      </div>
-                      <p className="text-[11px] text-rose-800 leading-relaxed">
-                        {diagnosticReport.spf?.multipleDetected
-                          ? diagnosticReport.spf?.warningMessage
-                          : diagnosticReport.dmarc?.warningMessage}
-                      </p>
-
-                      {/* Side by side / Stacked: Live Found vs Required Fix */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
-                        <div className="p-2.5 rounded-lg border border-rose-200 bg-white space-y-1">
-                          <div className="text-[10px] uppercase font-bold text-rose-700">
-                            ❌ Conflicting Records Found in your DNS:
-                          </div>
-                          <div className="space-y-1 font-mono text-[10px] text-slate-700 bg-rose-50/40 p-2 rounded border border-rose-100">
-                            {(diagnosticReport.spf?.multipleDetected
-                              ? diagnosticReport.spf?.recordsFound || []
-                              : diagnosticReport.dmarc?.recordsFound || []
-                            ).map((rec, i) => (
-                              <div key={i} className="break-all font-semibold">
-                                • {rec}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="p-2.5 rounded-lg border border-emerald-300 bg-emerald-50/40 space-y-1">
-                          <div className="flex items-center justify-between text-[10px] uppercase font-bold text-emerald-800">
-                            <span>✅ Replace With Single Clean Record:</span>
-                            <button
-                              onClick={() => {
-                                const val = diagnosticReport.spf?.multipleDetected
-                                  ? diagnosticReport.spf?.suggestedMergedRecord
-                                  : diagnosticReport.dmarc?.suggestedMergedRecord;
-                                if (val) handleCopy(val, "conflict-fix-val");
-                              }}
-                              className="text-emerald-700 hover:text-emerald-800 font-bold flex items-center gap-1 text-[10px] lowercase"
-                            >
-                              {copiedKey === "conflict-fix-val" ? (
-                                <Check className="w-3 h-3 text-emerald-700" />
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
-                              Copy Record
-                            </button>
-                          </div>
-                          <div className="font-mono text-[10px] text-emerald-900 bg-white p-2 rounded border border-emerald-200 break-all select-all font-bold">
-                            {diagnosticReport.spf?.multipleDetected
-                              ? diagnosticReport.spf?.suggestedMergedRecord
-                              : diagnosticReport.dmarc?.suggestedMergedRecord}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Step by Step Fix Instructions */}
-                      <div className="pt-1 border-t border-rose-200/80">
-                        <div className="text-[11px] font-bold text-rose-950 mb-1">
-                          How to fix in {diagnosticReport.dnsProvider?.name || "your DNS provider"} (Takes 1 Minute):
-                        </div>
-                        <ol className="list-decimal list-inside text-[11px] text-rose-900 space-y-0.5">
-                          {(diagnosticReport.spf?.multipleDetected
-                            ? diagnosticReport.spf?.stepByStepFix || []
-                            : diagnosticReport.dmarc?.stepByStepFix || []
-                          ).map((step, idx) => (
-                            <li key={idx} className="font-medium">
-                              {step}
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : null}
-
-              {/* RECORDS LIST */}
-              <div className="space-y-4">
-                {/* 1. DKIM RECORD */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-mono font-bold text-[11px]">
-                        TXT
-                      </span>
-                      <span className="text-xs font-bold text-slate-800">
-                        1. DKIM Public Key (2048-bit Authentication)
-                      </span>
-                    </div>
-                    {selectedDomain.dkimValid || selectedDomain.status === "VERIFIED" ? (
-                      <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Active
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-medium text-amber-600 flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" /> Pending check
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                        <span>Host / Name</span>
-                        <button
-                          onClick={() => handleCopy(dkimHost, "dkim-name")}
-                          className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                        >
-                          {copiedKey === "dkim-name" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                          Copy Host
-                        </button>
-                      </div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800 break-all select-all">
-                        {dkimHost}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                        <span>TTL</span>
-                      </div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800">
-                        Auto (or 300 / 3600)
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                      <span>Value / Content</span>
-                      <button
-                        onClick={() => handleCopy(dkimVal, "dkim-val")}
-                        className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                      >
-                        {copiedKey === "dkim-val" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                        Copy Full Value
-                      </button>
-                    </div>
-                    <div className="font-mono text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-800 break-all select-all max-h-24 overflow-y-auto leading-relaxed">
-                      {dkimVal}
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2. SPF RECORD */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-mono font-bold text-[11px]">
-                        TXT
-                      </span>
-                      <span className="text-xs font-bold text-slate-800">
-                        2. SPF Authorization (Sender Policy Framework)
-                      </span>
-                    </div>
-                    {selectedDomain.spfValid || selectedDomain.status === "VERIFIED" ? (
-                      <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Active
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-medium text-amber-600 flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" /> Pending check
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                        <span>Host / Name</span>
-                        <button
-                          onClick={() => handleCopy(spfHost, "spf-name")}
-                          className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                        >
-                          {copiedKey === "spf-name" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                          Copy Host
-                        </button>
-                      </div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800 break-all select-all">
-                        @ (or {cleanSelectedDomainName})
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                        <span>TTL</span>
-                      </div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800">
-                        Auto (or 300 / 3600)
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                      <span>Value / Content</span>
-                      <button
-                        onClick={() => handleCopy(spfVal, "spf-val")}
-                        className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                      >
-                        {copiedKey === "spf-val" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                        Copy Value
-                      </button>
-                    </div>
-                    <div className="font-mono text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-800 break-all select-all leading-relaxed">
-                      {spfVal}
-                    </div>
-                  </div>
-
-                  {/* RFC 7208 SPF INSTRUCTIONS & MERGE GUIDE */}
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900 space-y-2 mt-2">
-                    <div className="flex items-center gap-1.5 font-bold text-amber-900">
-                      <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
-                      <span>RFC 7208 Mandatory Rule: Exactly ONE SPF Record Allowed</span>
-                    </div>
-                    <p className="text-[11px] leading-relaxed text-amber-800">
-                      If your domain already has an existing SPF record (e.g. for <strong>Zoho, Google Workspace, Microsoft 365, Outlook, or Shopify</strong>), 
-                      <strong className="text-amber-950 font-black"> DO NOT add a second TXT record!</strong> Having 2 SPF records triggers an RFC 7208 PermError, causing <strong>Gmail & Yahoo to immediately block your emails</strong>.
-                    </p>
-                    <div className="text-[11px] font-mono bg-white p-2.5 rounded-lg border border-amber-200 text-slate-800 space-y-1">
-                      <div className="text-rose-600 font-sans font-bold text-[10px]">❌ Wrong (2 Separate Records Will Fail):</div>
-                      <div className="text-slate-500 pl-2">Record 1: v=spf1 include:zohomail.com ~all</div>
-                      <div className="text-slate-500 pl-2">Record 2: v=spf1 include:mail.getsendport.com ~all</div>
-                      <div className="text-emerald-700 font-sans font-bold text-[10px] pt-1">✅ Correct (Merge Both Into 1 Record):</div>
-                      <div className="text-emerald-900 font-bold pl-2 bg-emerald-50 py-1 px-2 rounded border border-emerald-200">
-                        v=spf1 include:mail.getsendport.com include:zohomail.com ~all
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* LIVE SPF CONFLICT BANNER (IF DETECTED) */}
-                  {spfConflictAlert && spfConflictAlert.domain === selectedDomain.name && (
-                    <div className="rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-2.5">
-                      <div className="flex items-center gap-2 font-bold text-rose-800">
-                        <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-                        <span>Action Required: Multiple SPF Records Detected in Live DNS!</span>
-                      </div>
-                      <p className="text-[11px] text-rose-700 leading-relaxed">
-                        {spfConflictAlert.warning}
-                      </p>
-                      {spfConflictAlert.mergedSpf && (
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[11px] font-bold text-rose-900">
-                            <span>Ready-to-Paste Single Merged SPF Record:</span>
-                            <button
-                              onClick={() => handleCopy(spfConflictAlert.mergedSpf!, "merged-spf-val")}
-                              className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                            >
-                              {copiedKey === "merged-spf-val" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                              Copy Merged Record
-                            </button>
-                          </div>
-                          <div className="font-mono text-[11px] bg-white p-2.5 rounded-lg border border-rose-200 text-slate-900 break-all select-all font-bold">
-                            {spfConflictAlert.mergedSpf}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. DMARC RECORD */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-mono font-bold text-[11px]">
-                        TXT
-                      </span>
-                      <span className="text-xs font-bold text-slate-800">
-                        3. DMARC Anti-Spoofing Alignment
-                      </span>
-                    </div>
-                    {selectedDomain.dmarcValid || selectedDomain.status === "VERIFIED" ? (
-                      <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Active
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-medium text-amber-600 flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" /> Pending check
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                        <span>Host / Name</span>
-                        <button
-                          onClick={() => handleCopy(dmarcHost, "dmarc-name")}
-                          className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                        >
-                          {copiedKey === "dmarc-name" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                          Copy Host
-                        </button>
-                      </div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800 break-all select-all">
-                        {dmarcHost}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                        <span>TTL</span>
-                      </div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800">
-                        Auto (or 300 / 3600)
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                      <span>Value / Content</span>
-                      <button
-                        onClick={() => handleCopy(dmarcVal, "dmarc-val")}
-                        className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                      >
-                        {copiedKey === "dmarc-val" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                        Copy Value
-                      </button>
-                    </div>
-                    <div className="font-mono text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-800 break-all select-all leading-relaxed">
-                      {dmarcVal}
-                    </div>
-                  </div>
-
-                  {/* LIVE DMARC CONFLICT BANNER (IF DETECTED) */}
-                  {dmarcConflictAlert && dmarcConflictAlert.domain === selectedDomain.name && (
-                    <div className="rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-2.5">
-                      <div className="flex items-center gap-2 font-bold text-rose-800">
-                        <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-                        <span>Action Required: Multiple DMARC Records Detected in Live DNS!</span>
-                      </div>
-                      <p className="text-[11px] text-rose-700 leading-relaxed">
-                        {dmarcConflictAlert.warning}
-                      </p>
-                      {dmarcConflictAlert.mergedDmarc && (
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[11px] font-bold text-rose-900">
-                            <span>Keep Only This Single Valid DMARC Record:</span>
-                            <button
-                              onClick={() => handleCopy(dmarcConflictAlert.mergedDmarc!, "merged-dmarc-val")}
-                              className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                            >
-                              {copiedKey === "merged-dmarc-val" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                              Copy Valid Record
-                            </button>
-                          </div>
-                          <div className="font-mono text-[11px] bg-white p-2.5 rounded-lg border border-rose-200 text-slate-900 break-all select-all font-bold">
-                            {dmarcConflictAlert.mergedDmarc}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* 4. MX RECORD (OPTIONAL) */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-700 font-mono font-bold text-[11px]">
-                        MX
-                      </span>
-                      <span className="text-xs font-bold text-slate-800">
-                        4. Inbound Routing (Optional)
-                      </span>
-                    </div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
-                      Optional
-                    </span>
-                  </div>
-
-                  <p className="text-[11px] text-slate-500">
-                    Only configure if you want Sendport to receive and forward incoming replies sent to your domain.
-                  </p>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-                    <div>
-                      <div className="text-[11px] font-semibold text-slate-500 mb-1">Host / Name</div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800">
-                        @ (or {cleanSelectedDomainName})
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-semibold text-slate-500 mb-1">Priority</div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800">
-                        10
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                        <span>Server Value</span>
-                        <button
-                          onClick={() => handleCopy(mxVal, "mx-val")}
-                          className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                        >
-                          {copiedKey === "mx-val" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                          Copy
-                        </button>
-                      </div>
-                      <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800">
-                        {mxVal}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 5. BIMI BRAND LOGO & VERIFIED INBOX AVATAR */}
-                <div className="p-4 rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50/60 via-white to-sky-50/40 space-y-4 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-blue-600 text-white font-mono font-bold text-[11px] shadow-xs">
-                        BIMI
-                      </span>
-                      <span className="text-xs font-bold text-slate-900">
-                        5. Brand Indicators (BIMI) & Verified Gmail/Yahoo Inbox Avatar
-                      </span>
-                    </div>
-                    {selectedDomain.isBimiValid ? (
-                      <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" /> BIMI Verified Active
-                      </span>
-                    ) : (
-                      <span className="text-[10px] uppercase font-bold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded">
-                        2026 Deliverability Standard
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Displays your official brand logo with verified checkmark in <strong>Gmail, Yahoo, Apple Mail, and Fastmail</strong>. Builds instant subscriber trust and increases email open rates by up to 39%.
-                  </p>
-
-                  {/* LIVE GMAIL INBOX MOCKUP */}
-                  <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2">
-                    <div className="flex items-center justify-between text-[10px] uppercase font-bold text-slate-400">
-                      <span>Live Gmail / Apple Mail Recipient View</span>
-                      <span className="text-blue-600 font-semibold lowercase">inbox preview</span>
-                    </div>
-
-                    <div className="flex items-center gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100 hover:border-slate-200 transition-colors">
-                      {/* Avatar with Verified Badge */}
-                      <div className="relative shrink-0">
-                        <div className="w-10 h-10 rounded-full overflow-hidden bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white font-bold text-base shadow-sm border border-white">
-                          {selectedDomain.bimiSvgContent ? (
-                            <div
-                              className="w-full h-full p-1 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
-                              dangerouslySetInnerHTML={{ __html: selectedDomain.bimiSvgContent }}
-                            />
-                          ) : (
-                            <span>{cleanSelectedDomainName.charAt(0).toUpperCase()}</span>
-                          )}
-                        </div>
-                        <div className="absolute -bottom-1 -right-1 bg-blue-600 text-white rounded-full p-0.5 border border-white shadow-xs">
-                          <CheckCircle2 className="w-3 h-3 text-white fill-blue-600" />
-                        </div>
-                      </div>
-
-                      {/* Email Row preview */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-xs font-bold text-slate-900 truncate">
-                              {cleanSelectedDomainName}
-                            </span>
-                            <span className="text-[10px] text-blue-600 font-bold bg-blue-50 border border-blue-200 px-1 rounded">
-                              Verified
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-slate-400 shrink-0 font-medium">9:41 AM</span>
-                        </div>
-                        <div className="text-xs font-semibold text-slate-800 truncate mt-0.5">
-                          ⚡ Your account security update & special announcement
-                        </div>
-                        <div className="text-[11px] text-slate-500 truncate">
-                          Brand logo successfully verified via Sendport SVG Tiny 1.2 PS...
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* DMARC STRICTNESS STATUS */}
-                  {(() => {
-                    const isDmarcStrict = /p=\s*(quarantine|reject)\b/i.test(selectedDomain.dmarcRecord || "");
-                    const strictDmarcSuggestion = "v=DMARC1; p=quarantine; rua=mailto:dmarc@getsendport.com; aspf=r; adkim=r";
-
-                    if (!isDmarcStrict) {
-                      return (
-                        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 space-y-2 text-xs">
-                          <div className="flex items-center gap-1.5 font-bold text-amber-900">
-                            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                            <span>BIMI Prerequisite: DMARC Must Be 'quarantine' or 'reject'</span>
-                          </div>
-                          <p className="text-[11px] text-amber-800 leading-relaxed">
-                            Google & Yahoo require a strict DMARC policy for BIMI. Your domain currently uses <code>p=none</code>. Upgrade your DMARC TXT record to <code>p=quarantine</code> to enable your brand avatar.
-                          </p>
-                          <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-amber-200 font-mono text-[10px]">
-                            <span className="text-slate-800 truncate">{strictDmarcSuggestion}</span>
-                            <button
-                              onClick={() => handleCopy(strictDmarcSuggestion, "bimi-strict-dmarc")}
-                              className="text-amber-800 font-bold hover:text-amber-950 flex items-center gap-1 shrink-0 ml-2 cursor-pointer"
-                            >
-                              {copiedKey === "bimi-strict-dmarc" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                              Copy Strict DMARC
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return (
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 text-xs text-emerald-900 flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span><strong>Strict DMARC Policy Active:</strong> Your domain meets Google & Yahoo's security requirements for verified brand logos.</span>
-                      </div>
-                    );
-                  })()}
-
-                  {/* SVG LOGO UPLOADER */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800">Upload Official Brand Logo (SVG)</span>
-                      <span className="text-[10px] text-slate-500 font-medium">Auto-sanitizes to RFC SVG Tiny 1.2 PS</span>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                      <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 p-2.5 rounded-lg border-2 border-dashed border-slate-300 hover:border-blue-500 bg-white text-xs text-slate-600 font-medium transition-colors">
-                        <input
-                          type="file"
-                          accept=".svg,image/svg+xml"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) handleBimiUpload(selectedDomain.name, file);
-                          }}
-                          disabled={bimiUploading}
-                        />
-                        <Zap className="w-3.5 h-3.5 text-blue-600" />
-                        <span>{bimiUploading ? "Sanitizing & Validating..." : "Select Brand SVG Logo"}</span>
-                      </label>
-                    </div>
-
-                    {bimiNotice && (
-                      <div
-                        className={`p-2.5 rounded-lg text-xs font-semibold ${
-                          bimiNotice.type === "success"
-                            ? "bg-emerald-100/70 text-emerald-800 border border-emerald-200"
-                            : "bg-rose-100/70 text-rose-800 border border-rose-200"
-                        }`}
-                      >
-                        {bimiNotice.message}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* BIMI DNS TXT RECORD */}
-                  {(() => {
-                    const bimiHost = `default._bimi.${cleanSelectedDomainName}`;
-                    const bimiVal =
-                      selectedDomain.bimiRecord ||
-                      `v=BIMI1; l=https://getsendport.com/api/v1/domains/bimi/${cleanSelectedDomainName}/logo.svg;`;
-
-                    return (
-                      <div className="space-y-2">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                          <div>
-                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                              <span>BIMI Host / Name</span>
-                              <button
-                                onClick={() => handleCopy(bimiHost, "bimi-name")}
-                                className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                              >
-                                {copiedKey === "bimi-name" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                                Copy Host
-                              </button>
-                            </div>
-                            <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800 break-all select-all">
-                              default._bimi (or {bimiHost})
-                            </div>
-                          </div>
-                          <div>
-                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                              <span>Record Type & TTL</span>
-                            </div>
-                            <div className="font-mono text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-slate-800">
-                              TXT &bull; Auto (3600)
-                            </div>
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
-                            <span>BIMI Value / Content</span>
-                            <button
-                              onClick={() => handleCopy(bimiVal, "bimi-val")}
-                              className="text-primary-600 hover:text-primary-700 font-bold flex items-center gap-1 text-[11px]"
-                            >
-                              {copiedKey === "bimi-val" ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                              Copy BIMI Record
-                            </button>
-                          </div>
-                          <div className="font-mono text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-800 break-all select-all leading-relaxed">
-                            {bimiVal}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </div>
-              </div>
-
-              {/* FOOTER ACTIONS */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 border-t border-slate-200">
-                <span className="text-xs text-slate-500">
-                  DNS updates typically propagate within 5-15 minutes.
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleVerifyDomain(selectedDomain)}
-                    disabled={verifyingId === selectedDomain.id}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-700 disabled:opacity-50 transition-colors shadow-xs"
-                  >
-                    {verifyingId === selectedDomain.id ? (
-                      <>
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Verifying DNS...
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="w-3.5 h-3.5" /> Check & Verify DNS
-                      </>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => setSelectedDomain(null)}
-                    className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
+        const d = selectedDomain, r = diagnosticReport;
+        const root = d.name.replace(/\/+$/, "");
+        const cloud = r?.dnsProvider.name.toLowerCase().includes("cloudflare");
+        const ready = r && r.spf.status === "PASS" && r.dkim.status === "PASS" && !r.hasFatalConflict;
+        const host = (prefix:string) => cloud ? prefix : prefix === "@" ? root : prefix + "." + root;
+        const field = (label:string, value:string, key:string) => (
+          <div className="min-w-0">
+            <div className="flex justify-between items-center mb-1 text-xs font-semibold text-slate-600">{label}
+              <button type="button" onClick={() => handleCopy(value,key)} className="inline-flex items-center gap-1 p-1 text-blue-700">
+                {copiedKey===key ? <Check size={14}/> : <Copy size={14}/>}{copiedKey===key ? "Copied" : "Copy " + label.toLowerCase()}
+              </button>
             </div>
+            <code className="block rounded-lg border bg-slate-50 p-3 break-all text-xs select-all text-slate-900">{value}</code>
           </div>
         );
+        const record = (name:string, ok:boolean, hint:string, prefix:string, value:string) => (
+          <details key={name+ok} open={!ok} className="rounded-xl border border-slate-200 bg-white px-4">
+            <summary className="cursor-pointer py-4 text-sm font-semibold text-slate-900">
+              <span className={ok?"float-right text-emerald-700":"float-right text-amber-800"}>{ok?"✓ Verified":"Needs attention"}</span>{name}
+            </summary>
+            <p className="text-sm leading-6 text-slate-600 mb-3">{ok?"This record is already set up. Leave it unchanged.":hint}</p>
+            {!ok && value && <div className="space-y-2 pb-4">{field("Name",host(prefix),name+"host")}{field("Value",value,name+"val")}</div>}
+          </details>
+        );
+        const key = d.dkimPublicKey || "";
+        const spfExists = !!r?.spf.recordsFound.length;
+        return <dialog ref={el=>{if(el&&!el.open) el.showModal()}} onCancel={()=>setSelectedDomain(null)}
+          aria-labelledby="setup-title" className="m-auto w-[calc(100%-24px)] max-w-xl rounded-2xl bg-white shadow-xl backdrop:bg-slate-950/50">
+          <div className="flex max-h-[88dvh] flex-col">
+            <header className="border-b p-5">
+              <button className="float-right text-sm text-slate-600 p-1" onClick={()=>setSelectedDomain(null)}>Close</button>
+              <h2 id="setup-title" className="text-xl font-bold text-slate-900">Set up sending</h2>
+              <p className="break-all text-sm text-slate-600">{root}</p>
+            </header>
+            <div className="overflow-y-auto p-5 space-y-3 text-sm text-slate-700" aria-live="polite">
+              {inspectingReport ? <p>Checking your DNS records…</p> : !r ? <p>DNS lookup failed. Try again before making changes.</p> : <>
+                <div className="rounded-xl bg-blue-50 p-4 leading-6 text-blue-950">
+                  <strong>{ready ? "Ready to send" : "Finish your DNS setup"}</strong>
+                  <p>{ready ? "Your sending records are verified." : "Open your DNS settings. Use TXT records and leave TTL on Auto. Only change the records shown below."}</p>
+                  {!ready && cloud && <a className="text-blue-700 underline font-semibold" target="_blank" rel="noopener noreferrer" href={"https://dash.cloudflare.com/?to=/:account/"+encodeURIComponent(root)+"/dns/records"}>Open Cloudflare DNS ↗</a>}
+                </div>
+                {record("SPF · Allow sending",r.spf.status==="PASS",r.spf.multipleDetected ?
+                  "You have several SPF records. Ask your DNS provider to combine them into one, preserving all existing senders. Then check again." :
+                  spfExists ? "Edit the existing TXT record starting with v=spf1. Replace its value with the one below. It keeps your other senders. Do not add a second SPF record." :
+                  "Look for a TXT value starting with v=spf1. If one exists, check again before editing. Otherwise add this TXT record.","@",r.spf.suggestedMergedRecord)}
+                {record("DKIM · Sign emails",r.dkim.status==="PASS",!key?"Key unavailable. Refresh before editing.":r.dkim.status==="MISMATCH"?"Replace the old key at this name with the complete value below. Keep only one key for this selector.":"Add this TXT record. Copy the entire value, including the long key.",d.dkimSelector+"._domainkey",key && (key.startsWith("v=")?key:"v=DKIM1; k=rsa; p="+key))}
+                {r.dmarc.multipleDetected && <p className="text-amber-800">Several DMARC policies were found. Ask your DNS provider to keep one policy before verifying.</p>}
+                <details open={r.dmarc.multipleDetected} className="border-t pt-3">
+                  <summary className="cursor-pointer font-medium">Domain protection, incoming mail and logo</summary>
+                  <div className="mt-3 space-y-3 text-sm">
+                    {!r.dmarc.multipleDetected && (r.dmarc.status==="PASS"?<p>DMARC verified</p>:<><p>Recommended DMARC policy for domains without an existing policy</p>{field("Name",host("_dmarc"),"dmh")}{field("Value","v=DMARC1; p=none","dmv")}</>)}
+                    <p>Optional incoming mail (MX). Only change this if moving incoming mail to Sendport. Keep your current provider’s MX records for normal sending.</p>
+                    {field("Name",host("@"),"mxh")}{field("Priority","10","mxp")}{field("Server","inbound.getsendport.com","mx")}
+                    <p>Optional brand logo (BIMI). Requires an enforced DMARC policy. Mailbox providers decide whether to display your logo.</p>
+                    <input aria-label="Upload SVG logo" type="file" accept=".svg,image/svg+xml" disabled={bimiUploading} onChange={e=>{const f=e.target.files?.[0];if(f)handleBimiUpload(root,f)}}/>
+                    {bimiNotice && <p>{bimiNotice.message}</p>}
+                    {field("Name",host("default._bimi"),"bh")}{field("Value",d.bimiRecord || "v=BIMI1; l=https://getsendport.com/api/v1/domains/bimi/"+root+"/logo.svg;","bv")}
+                  </div>
+                </details>
+                {copyError && <p role="alert">Select the value and copy it manually.</p>}
+              </>}
+            </div>
+            <footer className="border-t p-4 flex items-center gap-3 justify-between">
+              <span className="text-xs text-slate-600">{ready?"Send a test when you’re ready.":"DNS changes may take time to appear."}</span>
+              {ready ? <Link href="/dashboard/playground" className="rounded-lg bg-blue-600 px-4 py-3 text-white text-sm whitespace-nowrap">Send a test</Link> :
+              <button disabled={inspectingReport} onClick={()=>handleSelectDomain(d)} className="rounded-lg bg-blue-600 px-4 py-3 text-white text-sm whitespace-nowrap disabled:opacity-60">{inspectingReport?"Checking…":"Check DNS"}</button>}
+            </footer>
+          </div>
+        </dialog>
       })()}
 
       {/* ADD DOMAIN MODAL */}

@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
           { user: { email: auth.user.email } },
         ],
       },
+      omit: { dkimPrivateKey: true },
       orderBy: { createdAt: "desc" },
     });
 
