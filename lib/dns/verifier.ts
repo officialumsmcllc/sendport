@@ -192,7 +192,7 @@ export async function verifyDomainDns(
       const rec = spfRecords[0];
       if (
         rec.includes("mail.getsendport.com") ||
-        rec.includes("45.59.103.242") ||
+        rec.includes("165.140.241.63") ||
         rec.includes("getsendport.com")
       ) {
         result.isSpfValid = true;
@@ -337,7 +337,7 @@ export async function inspectDomainDnsHealth(
     const rec = spfRecords[0];
     const isAuth =
       rec.includes("mail.getsendport.com") ||
-      rec.includes("45.59.103.242") ||
+      rec.includes("165.140.241.63") ||
       rec.includes("getsendport.com");
     if (isAuth) {
       spfStatus = "PASS";

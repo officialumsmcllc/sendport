@@ -382,7 +382,7 @@ Modern platforms like **Sendport** are built from the ground up for 2026 develop
 If your mail server or transactional email provider attempts to send a batch of emails to **@yahoo.com**, **@ymail.com**, or **@aol.com** and receives the following response:
 
 \`\`\`text
-421 4.7.0 [TSS04] Messages from 45.59.103.242 temporarily deferred due to unexpected volume or user complaints - 4.16.55.1; see https://postmaster.yahooinc.com/error-codes
+421 4.7.0 [TSS04] Messages from 192.0.2.25 temporarily deferred due to unexpected volume or user complaints - 4.16.55.1; see https://postmaster.yahooinc.com/error-codes
 \`\`\`
 
 Do not panic: **this is not a permanent failure (hard bounce)**. 
@@ -425,12 +425,12 @@ Ensure your dedicated sending IP resolves reversely to your hostname, and that h
 
 \`\`\`bash
 # 1. Reverse lookup:
-dig -x 45.59.103.242 +short
-# Output: mail.getsendport.com.
+dig -x 165.140.241.63 +short
+# Expected output: mail.getsendport.com.
 
 # 2. Forward lookup:
 dig mail.getsendport.com +short
-# Output: 45.59.103.242
+# Expected output: 165.140.241.63
 \`\`\`
 
 ### 3. Ensure Strict DMARC and 2048-Bit RSA DKIM
@@ -470,7 +470,7 @@ When dispatching emails to Microsoft mailboxes (**@outlook.com**, **@hotmail.com
 
 \`\`\`text
 Dedicated VPS MTA: Transmission failed via hotmail-com.olc.protection.outlook.com: (550, "5.7.1 
-Unfortunately, messages from [45.59.103.242] weren't sent. Please contact your Internet service 
+Unfortunately, messages from [192.0.2.25] weren't sent. Please contact your Internet service
 provider since part of their network is on our block list (S3150). [Name=Protocol Filter Agent] 
 [AGT=PFA] [MXId=...prod.outlook.com]")
 \`\`\`
@@ -501,7 +501,7 @@ Fill out the form with these exact settings:
 - **Issue Title**: \`IP [YOUR_IP] S3150 Delist Request - mail.yourdomain.com\`
 - **Contact Name**: Your Name / Company Name
 - **What domain are you sending to?**: Select \`hotmail.com\` or \`outlook.com\`
-- **Outbound IP(s)**: Enter your dedicated IP (e.g. \`45.59.103.242\`)
+- **Outbound IP(s)**: Enter your dedicated IP (e.g. \`192.0.2.25\`)
 - **Is your server dedicated or shared?**: Select **Dedicated**
 - **How would you describe your company?**: Select **ESP** or **SaaS / Web App**
 
@@ -521,12 +521,12 @@ Hit **Reply** to that exact automated email without modifying the subject line, 
 \`\`\`text
 Hello Microsoft Deliverability Support Team,
 
-I am writing to respectfully request human review and mitigation for sending IP: 45.59.103.242 (mail.getsendport.com).
+I am writing to respectfully request human review and mitigation for sending IP: 192.0.2.25 (mail.example.com).
 
 This is a newly provisioned, dedicated clean IP server utilized strictly for opt-in transactional notifications (password resets, account activations, order receipts). We enforce zero-tolerance anti-abuse policies and immediate one-click unsubscription.
 
 Technical Authentication Verification:
-- Valid PTR / FCrDNS: 45.59.103.242 -> mail.getsendport.com
+- Valid PTR / FCrDNS: 192.0.2.25 -> mail.example.com
 - Cryptographic DKIM: 2048-bit RSA cryptographically verified
 - SPF & DMARC: Strict compliance (p=none / p=quarantine)
 - Clean Reputation: Zero listings on Spamhaus, Barracuda, SURBL, or SORBS

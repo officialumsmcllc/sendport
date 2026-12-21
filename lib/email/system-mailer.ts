@@ -23,7 +23,7 @@ export async function sendSystemEmail(options: SystemEmailOptions): Promise<bool
   const fromAddress = `"${fromName}" <no-reply@getsendport.com>`;
   const plainText = options.text || options.html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
-  // Priority 1: Dedicated Autonomous VPS MTA Server (mail.getsendport.com - 45.59.103.242)
+  // Priority 1: Dedicated Autonomous VPS MTA Server (mail.getsendport.com - 165.140.241.63)
   try {
     const { mtaServerUrl, mtaSecretKey } = mtaConfig();
     const mtaRes = await fetch(`${mtaServerUrl}/v1/deliver`, {
