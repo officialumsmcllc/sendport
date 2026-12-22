@@ -7,7 +7,7 @@ export default function SmtpPage() {
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const smtpDetails = [
-    { label: "SMTP Host", value: "smtp.getsendport.com", key: "host" },
+    { label: "SMTP Host", value: "mail.getsendport.com", key: "host" },
     { label: "Port (TLS / STARTTLS)", value: "587", key: "port587" },
     { label: "Port (SSL)", value: "465", key: "port465" },
     { label: "Username", value: "api", key: "user" },
@@ -68,7 +68,7 @@ export default function SmtpPage() {
             <span className="text-xs font-semibold text-slate-700 block mb-1">Laravel (.env)</span>
             <pre className="p-3 rounded-xl bg-slate-900 text-white font-mono text-xs overflow-x-auto leading-relaxed">
 {`MAIL_MAILER=smtp
-MAIL_HOST=smtp.getsendport.com
+MAIL_HOST=mail.getsendport.com
 MAIL_PORT=587
 MAIL_USERNAME=api
 MAIL_PASSWORD=sk_live_your_api_key_here
@@ -81,7 +81,7 @@ MAIL_FROM_NAME="Your Company"`}
           <div>
             <span className="text-xs font-semibold text-slate-700 block mb-1">WordPress / WP Mail SMTP</span>
             <p className="text-xs text-slate-500">
-              Select <strong>&quot;Other SMTP&quot;</strong>, set Host to <code>smtp.getsendport.com</code>, Port to <code>587</code>, Encryption to <code>TLS</code>, Username to <code>api</code>, and Password to your Sendport API Key.
+              Select <strong>&quot;Other SMTP&quot;</strong>, set Host to <code>mail.getsendport.com</code>, Port to <code>587</code>, Encryption to <code>TLS</code>, Username to <code>api</code>, and Password to your Sendport API Key.
             </p>
           </div>
         </div>
